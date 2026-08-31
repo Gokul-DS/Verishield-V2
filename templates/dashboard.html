@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — VeriShield{% endblock %}
+{% block page_title %}Operational Screening Dashboard{% endblock %}
+
+{% block content %}
+<!-- Quick Metric Cards -->
+<div class="grid-4">
+    <div class="metric-card border-blue">
+        <div class="metric-label">Total Documents Screened</div>
+        <div class="metric-value">{{ total }}</div>
+        <div class="metric-sub">Historical screening sessions</div>
+    </div>
+    <div class="metric-card border-low">
+        <div class="metric-label">Low Risk Verified</div>
+        <div class="metric-value" style="color: #16a34a;">{{ low_risk }}</div>
+        <div class="metric-sub">Score 0–29 (Standard profile)</div>
+    </div>
+    <div class="metric-card border-med">
+        <div class="metric-label">Medium Risk Warning</div>
+        <div class="metric-value" style="color: #d97706;">{{ med_risk }}</div>
+        <div class="metric-sub">Score 30–59 (Warnings flagged)</div>
+    </div>
+    <div class="metric-card border-high">
+        <div class="metric-label">High Risk / Review Needed</div>
+        <div class="metric-value" style="color: #dc2626;">{{ high_risk }}</div>
+        <div class="metric-sub">Score 60–100 (Manual review)</div>
+    </div>
+</div>
+
+<!-- Quick Action Shortcuts -->
+<div class="card" style="padding: 16px 24px; margin-bottom: 24px; background-color: #ffffff;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <span style="font-weight: 600; font-size: 13px; color: var(--text-main);">Quick Actions:</span>
+            <a href="{{ url_for('screening.new_screening') }}" class="btn btn-primary btn-sm">
+                <span>➕ New Screening Intake</span>
+            </a>
+            <a href="{{ url_for('history.index') }}" class="btn btn-secondary btn-sm">
+                <span>🕒 Screening History</span>
+            </a>
+            <a href="{{ url_for('audit.index') }}" class="btn btn-secondary btn-sm">
+                <span>🔍 Audit Log</span>
+            </a>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted);">
+            <b>Database Engine:</b> <code style="color: var(--primary-color);">{{ db_diagnostics.engine }}</code> &bull; <b>OCR Engine:</b> <code>{{ ocr_status }}</code>
+        </div>
+    </div>
+</div>
+
+<!-- 1-Click Judge Demo Scenarios Strip -->
+<div class="card" style="padding: 18px 24px; margin-bottom: 28px; background-color: #f0fdf4; border: 1px solid #bbf7d0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div style="font-weight: 700; font-size: 13px; color: #166534; display: flex; align-items: center; gap: 6px;">
+            <span>⚡</span> <span>1-Click Hackathon Demonstration Scenarios:</span>
+        </div>
+        <span style="font-size: 11px; color: #15803d; font-weight: 500;">Click any scenario to evaluate instantly</span>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <a href="{{ url_for('demo.run_scenario', scenario_id=1) }}" class="scenario-pill" style="border-color: #86efac;">
+            <b>Scenario 1:</b> Normal Passport (Low Risk)
+        </a>
+        <a href="{{ url_for('demo.run_scenario', scenario_id=2) }}" class="scenario-pill" style="border-color: #fde68a;">
+            <b>Scenario 2:</b> Expired Travel Visa (Medium Risk)
+        </a>
+        <a href="{{ url_for('demo.run_scenario', scenario_id=3) }}" class="scenario-pill" style="border-color: #fde68a;">
+            <b>Scenario 3:</b> OCR / MRZ Mismatch (Medium Risk)
+        </a>
+        <a href="{{ url_for('demo.run_scenario', scenario_id=4) }}" class="scenario-pill" style="border-color: #fca5a5;">
+            <b>Scenario 4:</b> Tampered Image / ELA Anomaly (High Risk)
+        </a>
+        <a href="{{ url_for('demo.run_scenario', scenario_id=5) }}" class="scenario-pill" style="border-color: #fca5a5;">
+            <b>Scenario 5:</b> Demo Watchlist Match (High Risk)
+        </a>
+    </div>
+</div>
+
+<!-- Recent Screenings Table -->
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">
+            <span>📋</span>
+            <span>Recent Screening Assessments</span>
+        </div>
+        <a href="{{ url_for('history.index') }}" class="btn btn-secondary btn-sm">View Full History →</a>
+    </div>
+
+    {% if recent %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Screening ID</th>
+                    <th>Document Type</th>
+                    <th>Candidate Name</th>
+                    <th>Masked Number</th>
+                    <th>Risk Score</th>
+                    <th>Risk Level</th>
+                    <th>Date Screened</th>
+                    <th>Review Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in recent %}
+                <tr>
+                    <td><code>#{{ "%06d"|format(s.id) }}</code></td>
+                    <td><span style="font-weight: 500;">{{ s.document_type }}</span></td>
+                    <td><b>{{ s.full_name }}</b></td>
+                    <td><code>{{ s.document_number|mask_doc }}</code></td>
+                    <td><b>{{ s.risk_score }} / 100</b></td>
+                    <td>
+                        <span class="badge badge-{{ s.risk_level|lower }}">
+                            {{ s.risk_level }}
+                        </span>
+                    </td>
+                    <td>{{ s.created_at|format_dt }}</td>
+                    <td>
+                        <span class="badge {% if s.status == 'Cleared After Review' %}badge-pass{% elif s.status == 'Requires Manual Verification' %}badge-fail{% else %}badge-info{% endif %}">
+                            {{ s.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 6px;">
+                            <a href="{{ url_for('screening.screening_result', screening_id=s.id) }}" class="btn btn-secondary btn-sm" title="View Assessment">
+                                View Result
+                            </a>
+                            <a href="{{ url_for('report.download_pdf_report', screening_id=s.id) }}" class="btn btn-secondary btn-sm" title="Download PDF">
+                                📥 PDF
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="padding: 40px 20px; text-align: center; color: var(--text-muted);">
+        <p style="margin-bottom: 16px;">No document screenings recorded yet.</p>
+        <a href="{{ url_for('screening.new_screening') }}" class="btn btn-primary btn-sm">Start First Screening</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

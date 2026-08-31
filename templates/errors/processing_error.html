@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Screening Processing Error — VeriShield{% endblock %}
+{% block page_title %}Processing Pipeline Error{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 40px auto; text-align: center; padding: 48px;">
+    <div style="font-size: 48px; margin-bottom: 16px;">⚙️</div>
+    <h2 style="font-size: 20px; font-weight: 700; color: var(--text-main); margin-bottom: 8px;">Pipeline Failure</h2>
+    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 24px;">{{ message or "An error occurred while executing the computer vision or OCR pipeline on the provided document." }}</p>
+    <a href="{{ url_for('screening.new_screening') }}" class="btn btn-primary">Return to Intake Form</a>
+</div>
+{% endblock %}

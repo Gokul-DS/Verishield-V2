@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}VeriShield - Identity & Document Screening Prototype{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container hero-container">
+        <div class="hero-content">
+            <div class="hero-tag">AI-READY PRELIMINARY SCREENING</div>
+            <h1 class="hero-title">VeriShield - Identity & Document Screening</h1>
+            <p class="hero-subtitle">
+                A preliminary screening system that analyzes candidate identity information and uploaded documents for suspicious indicators, generating a transparent and explainable risk assessment.
+            </p>
+            <div class="hero-actions">
+                {% if is_logged_in %}
+                    <a href="{{ url_for('screening') }}" class="btn btn-primary btn-lg">Start Screening &rarr;</a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-lg">Open Dashboard</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">Start Screening &rarr;</a>
+                    <a href="{{ url_for('about') }}" class="btn btn-secondary btn-lg">Learn More</a>
+                {% endif %}
+            </div>
+            
+            <div class="hero-stats">
+                <div class="stat-pill">
+                    <span class="stat-bullet green"></span>
+                    <span>Zero Paid APIs</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-bullet blue"></span>
+                    <span>OCR + Computer Vision</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-bullet purple"></span>
+                    <span>Transparent Scoring</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section bg-light">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Core Screening Capabilities</h2>
+            <p class="section-subtitle">Multi-layered anomaly detection designed for preliminary verification workflows.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon bg-blue-subtle">📋</div>
+                <h3>1. Identity Screening</h3>
+                <p>Validates applicant inputs against standard field constraints, length limits, and missing attributes.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon bg-green-subtle">🔍</div>
+                <h3>2. Document Analysis</h3>
+                <p>Inspects image resolution, dimensions, and calculates Laplacian blur variance using OpenCV.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon bg-purple-subtle">🔤</div>
+                <h3>3. OCR Extraction</h3>
+                <p>Extracts text via Tesseract OCR with automatic fail-safe fallback to synthetic Demo Mode.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon bg-amber-subtle">⚖️</div>
+                <h3>4. Transparent Risk Scoring</h3>
+                <p>Calculates an explainable 0–100 risk score based on clearly documented rule-based penalties.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon bg-red-subtle">🔄</div>
+                <h3>5. Duplicate Detection</h3>
+                <p>Queries database records in real-time to flag recurring document numbers across submissions.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon bg-slate-subtle">📊</div>
+                <h3>6. Detailed Reports</h3>
+                <p>Presents human-readable indicator breakdowns with actionable recommendations for screeners.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">How It Works</h2>
+            <p class="section-subtitle">A streamlined five-step screening pipeline from input to report.</p>
+        </div>
+
+        <div class="workflow-steps">
+            <div class="workflow-step">
+                <div class="step-number">1</div>
+                <h4>Enter Identity Info</h4>
+                <p>Candidate details (Name, DOB, Document Type & Number).</p>
+            </div>
+            <div class="workflow-arrow">&rarr;</div>
+            <div class="workflow-step">
+                <div class="step-number">2</div>
+                <h4>Upload Document</h4>
+                <p>Upload document image (JPG, PNG) or use synthetic demo.</p>
+            </div>
+            <div class="workflow-arrow">&rarr;</div>
+            <div class="workflow-step">
+                <div class="step-number">3</div>
+                <h4>Analyze & Extract</h4>
+                <p>Resolution check, blur detection & OCR text extraction.</p>
+            </div>
+            <div class="workflow-arrow">&rarr;</div>
+            <div class="workflow-step">
+                <div class="step-number">4</div>
+                <h4>Generate Score</h4>
+                <p>Rule-based penalty engine computes 0–100 risk score.</p>
+            </div>
+            <div class="workflow-arrow">&rarr;</div>
+            <div class="workflow-step">
+                <div class="step-number">5</div>
+                <h4>Human Review</h4>
+                <p>Screener reviews flagged indicators before final decision.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section bg-light">
+    <div class="container">
+        <div class="callout-card">
+            <div class="callout-icon">⚖️</div>
+            <div class="callout-content">
+                <h3>Important Prototype Notice</h3>
+                <p>
+                    This prototype provides <strong>preliminary screening only</strong>. It does not officially authenticate identities or definitively determine whether a document is genuine or fraudulent. Final verification must be performed by authorized personnel using official procedures.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

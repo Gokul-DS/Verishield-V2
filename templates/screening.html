@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}New Screening - VeriShield{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Candidate & Document Screening</h1>
+            <p class="page-subtitle">Enter candidate identity information and upload the identity document for preliminary screening.</p>
+        </div>
+
+        <form id="screeningForm" action="{{ url_for('screening') }}" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="use_demo_sample" id="use_demo_sample" value="false">
+            
+            <div class="screening-layout">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>1. Identity Information</h3>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="fillAlexMorganDemo()">⚡ Auto-fill Demo Data</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="full_name">Full Name <span class="required">*</span></label>
+                        <input type="text" id="full_name" name="full_name" class="form-control" placeholder="e.g. Alex Morgan" value="{{ form_data.get('full_name', '') }}" required>
+                        <small class="form-hint">Enter candidate's full legal name.</small>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="dob">Date of Birth</label>
+                            <input type="date" id="dob" name="dob" class="form-control" value="{{ form_data.get('dob', '') }}">
+                        </div>
+
+                        <div class="form-group col-6">
+                            <label for="gender">Gender</label>
+                            <select id="gender" name="gender" class="form-control">
+                                <option value="">Select Gender</option>
+                                <option value="Male" {% if form_data.get('gender') == 'Male' %}selected{% endif %}>Male</option>
+                                <option value="Female" {% if form_data.get('gender') == 'Female' %}selected{% endif %}>Female</option>
+                                <option value="Other" {% if form_data.get('gender') == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="document_type">Document Type <span class="required">*</span></label>
+                        <select id="document_type" name="document_type" class="form-control" required>
+                            <option value="">Select Document Type</option>
+                            <option value="Driving Licence" {% if form_data.get('document_type') == 'Driving Licence' %}selected{% endif %}>Driving Licence</option>
+                            <option value="Passport" {% if form_data.get('document_type') == 'Passport' %}selected{% endif %}>Passport</option>
+                            <option value="Aadhaar" {% if form_data.get('document_type') == 'Aadhaar' %}selected{% endif %}>Aadhaar</option>
+                            <option value="PAN" {% if form_data.get('document_type') == 'PAN' %}selected{% endif %}>PAN Card</option>
+                            <option value="Voter ID" {% if form_data.get('document_type') == 'Voter ID' %}selected{% endif %}>Voter ID</option>
+                            <option value="Other" {% if form_data.get('document_type') == 'Other' %}selected{% endif %}>Other Identity Document</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="document_number">Document Number <span class="required">*</span></label>
+                        <input type="text" id="document_number" name="document_number" class="form-control" placeholder="e.g. DL-9876543210" value="{{ form_data.get('document_number', '') }}" required>
+                        <small class="form-hint">Unique identifier from the document.</small>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>2. Upload Document</h3>
+                        <span class="badge badge-neutral">Max 5 MB</span>
+                    </div>
+
+                    <div class="upload-dropzone" id="dropzone">
+                        <input type="file" id="document_file" name="document_file" accept=".jpg,.jpeg,.png,.pdf" class="file-input">
+                        <div class="dropzone-prompt" id="dropzonePrompt">
+                            <div class="upload-icon">📁</div>
+                            <h4>Drag & Drop document image here</h4>
+                            <p>or <span class="text-blue cursor-pointer">browse files</span> from your computer</p>
+                            <small class="text-muted">Supported: JPG, JPEG, PNG, PDF (Max 5 MB)</small>
+                        </div>
+
+                        <div class="preview-container hidden" id="previewContainer">
+                            <img id="imagePreview" src="" alt="Document Preview" class="img-preview">
+                            <div class="file-info-bar">
+                                <span id="fileNameDisplay">file_name.png</span>
+                                <span id="fileSizeDisplay">1.2 MB</span>
+                                <button type="button" class="btn btn-outline btn-xs" onclick="resetFileUpload()">Change</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-upload-helper mt-3">
+                        <div class="helper-text">
+                            <strong>Want a quick demo?</strong> Click below to attach our pre-generated synthetic identity card specimen.
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm mt-2 w-100" onclick="useSampleSpecimen()">
+                            📎 Attach Synthetic Demo Document
+                        </button>
+                    </div>
+
+                    <div class="screening-submit-box mt-4">
+                        <button type="submit" id="submitBtn" class="btn btn-primary btn-lg btn-block">
+                            <span id="btnText">Analyze Document &rarr;</span>
+                            <span id="btnSpinner" class="spinner hidden"></span>
+                        </button>
+                        <div id="loadingMessage" class="loading-status-text hidden">
+                            🔍 <strong>Analyzing document...</strong> Performing image forensics, blur detection, OCR extraction & consistency checks.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

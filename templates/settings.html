@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings — VeriShield{% endblock %}
+{% block page_title %}System Configuration & Diagnostics{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+    <!-- Left Column: Diagnostics & Password -->
+    <div>
+        <!-- System Diagnostics Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>⚙️</span>
+                    <span>System Diagnostics & Environment</span>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px;">
+                <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+                    <span style="color: var(--text-muted);">Database Engine:</span>
+                    <b>{{ db_diagnostics.engine }} ({{ db_diagnostics.status }})</b>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+                    <span style="color: var(--text-muted);">OCR Engine Status:</span>
+                    <b>{{ ocr_status }}</b>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+                    <span style="color: var(--text-muted);">Configured Tesseract Path:</span>
+                    <code style="font-size: 11px;">{{ config.TESSERACT_PATH }}</code>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+                    <span style="color: var(--text-muted);">Max Upload Size:</span>
+                    <b>{{ (config.MAX_CONTENT_LENGTH / (1024*1024))|round(1) }} MB</b>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+                    <span style="color: var(--text-muted);">Document Retention Period:</span>
+                    <b>{{ config.DOCUMENT_RETENTION_DAYS }} Days</b>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Demo Mode Active:</span>
+                    <span class="badge badge-pass">ENABLED</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Password Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>🔑</span>
+                    <span>Update Screener Credentials</span>
+                </div>
+            </div>
+
+            <form action="{{ url_for('settings.index') }}" method="POST">
+                <input type="hidden" name="form_type" value="password">
+
+                <div class="form-group">
+                    <label class="form-label" for="current_password">Current Password</label>
+                    <input type="password" id="current_password" name="current_password" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="new_password">New Password (min 6 characters)</label>
+                    <input type="password" id="new_password" name="new_password" class="form-control" required minlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirm_password">Confirm New Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" required minlength="6">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Update Password</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Column: Configurable Risk Weights & Demo Watchlist Manager -->
+    <div>
+        <!-- Risk Weights Configuration (Inspector) -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>⚖️</span>
+                    <span>Configurable Risk Scoring Weights</span>
+                </div>
+                <span class="badge badge-info">Formula: Sum &le; 100</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px;">
+                <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+                    <span>Demo Watchlist Match Weight:</span>
+                    <b>+{{ config.RISK_WEIGHT_WATCHLIST_MATCH }}</b>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+                    <span>Expired Document Weight:</span>
+                    <b>+{{ config.RISK_WEIGHT_EXPIRED_DOC }}</b>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+                    <span>OCR / MRZ Mismatch Weight:</span>
+                    <b>+{{ config.RISK_WEIGHT_OCR_MRZ_MISMATCH }}</b>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+                    <span>Image Forensics / ELA Tampering Weight:</span>
+                    <b>+{{ config.RISK_WEIGHT_TAMPERING }}</b>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+                    <span>Face Similarity Discrepancy Weight:</span>
+                    <b>+{{ config.RISK_WEIGHT_FACE_MISMATCH }}</b>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+                    <span>MRZ Checksum Algorithm Failure Weight:</span>
+                    <b>+{{ config.RISK_WEIGHT_MRZ_CHECKSUM_FAIL }}</b>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+                    <span>Duplicate Record Detected Weight:</span>
+                    <b>+{{ config.RISK_WEIGHT_DUPLICATE_RECORD }}</b>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+                    <span>Photo Region Integrity Concern Weight:</span>
+                    <b>+{{ config.RISK_WEIGHT_PHOTO_CONCERN }}</b>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demo Watchlist Manager -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>🚨</span>
+                    <span>Demo Watchlist Database Manager</span>
+                </div>
+                <span class="badge badge-warn">Configurable Demo</span>
+            </div>
+
+            <!-- Existing Watchlist Table -->
+            <div class="table-responsive" style="margin-bottom: 16px;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Doc Number</th>
+                            <th>Entity Name</th>
+                            <th>Reason</th>
+                            <th>Risk</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for w in watchlist_records %}
+                        <tr>
+                            <td><code>{{ w.document_number }}</code></td>
+                            <td><b>{{ w.entity_name }}</b></td>
+                            <td style="font-size: 11px;">{{ w.reason }}</td>
+                            <td><span class="badge badge-fail">{{ w.risk_category }}</span></td>
+                            <td>
+                                <form action="{{ url_for('settings.delete_watchlist', record_id=w.id) }}" method="POST" onsubmit="return confirm('Remove {{ w.document_number }} from watchlist?');">
+                                    <button type="submit" class="btn btn-secondary btn-sm" style="color: #dc2626; padding: 2px 6px;">🗑️</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Add Watchlist Form -->
+            <form action="{{ url_for('settings.index') }}" method="POST" style="background-color: #f8fafc; padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                <input type="hidden" name="form_type" value="add_watchlist">
+                <div style="font-weight: 600; font-size: 12px; margin-bottom: 8px;">Add New Demo Watchlist Entry:</div>
+                
+                <div class="grid-2" style="margin-bottom: 8px;">
+                    <input type="text" name="document_number" class="form-control" placeholder="Doc # (e.g. WL123456)" required>
+                    <input type="text" name="entity_name" class="form-control" placeholder="Entity Name" required>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 8px;">
+                    <input type="text" name="reason" class="form-control" placeholder="Reason for screening alert..." required>
+                </div>
+
+                <div style="display: flex; gap: 8px;">
+                    <select name="risk_category" class="form-control" style="width: 140px;">
+                        <option value="CRITICAL">Critical Risk</option>
+                        <option value="HIGH" selected>High Risk</option>
+                        <option value="MEDIUM">Medium Risk</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm" style="flex: 1;">Add to Demo Watchlist</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

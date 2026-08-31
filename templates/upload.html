@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}New Screening Intake — VeriShield{% endblock %}
+{% block page_title %}New Document Screening Intake{% endblock %}
+
+{% block content %}
+<div class="grid-2-1">
+    <!-- Main Intake Form -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <span>📤</span>
+                <span>Document Upload & Candidate Information</span>
+            </div>
+            <span style="font-size: 11px; color: var(--text-muted);">Max size: 10 MB (JPG, PNG, PDF)</span>
+        </div>
+
+        <form id="screening-form" action="{{ url_for('screening.new_screening') }}" method="POST" enctype="multipart/form-data">
+            <input type="hidden" id="demo_scenario" name="demo_scenario" value="">
+
+            <!-- Drag & Drop Zone -->
+            <div class="form-group">
+                <label class="form-label">Identity Document File (Required)</label>
+                <div id="dropzone" class="dropzone">
+                    <div class="dropzone-icon">📄</div>
+                    <div class="dropzone-text">Drag & drop document image or PDF here</div>
+                    <div class="dropzone-sub">or click to browse local files (Passport, Visa, ID, License)</div>
+                    <input type="file" id="document_file" name="document_file" accept=".jpg,.jpeg,.png,.pdf" style="display: none;">
+                </div>
+
+                <!-- Live Client-side Preview -->
+                <div id="preview-container" class="preview-container">
+                    <img id="preview-image" class="preview-image" src="" alt="Document Preview">
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom: 0;">
+                <div class="form-group">
+                    <label class="form-label" for="document_type">Document Type</label>
+                    <select id="document_type" name="document_type" class="form-control" required>
+                        <option value="Passport" selected>Passport (ICAO TD3)</option>
+                        <option value="Visa">Travel Visa (TD2 / Stamp)</option>
+                        <option value="National ID">National ID Card (TD1)</option>
+                        <option value="Driving License">Driving Licence</option>
+                        <option value="Permit">Residence / Entry Permit</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="document_number">Document Number (Optional - Auto-extracted by OCR)</label>
+                    <input type="text" id="document_number" name="document_number" class="form-control" placeholder="e.g. L89201145">
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom: 0;">
+                <div class="form-group">
+                    <label class="form-label" for="full_name">Full Name (Optional - Auto-extracted)</label>
+                    <input type="text" id="full_name" name="full_name" class="form-control" placeholder="e.g. ALEX MORGAN">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="nationality">Nationality / Issuing State</label>
+                    <input type="text" id="nationality" name="nationality" class="form-control" placeholder="e.g. UTOPIA">
+                </div>
+            </div>
+
+            <div class="grid-3" style="margin-bottom: 12px;">
+                <div class="form-group">
+                    <label class="form-label" for="dob">Date of Birth</label>
+                    <input type="date" id="dob" name="dob" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="expiry_date">Expiry Date</label>
+                    <input type="date" id="expiry_date" name="expiry_date" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="gender">Gender</label>
+                    <select id="gender" name="gender" class="form-control">
+                        <option value="">Auto-Detect</option>
+                        <option value="MALE">Male</option>
+                        <option value="FEMALE">Female</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Optional Presented Face Upload -->
+            <div class="form-group" style="padding: 16px; background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm); margin-bottom: 24px;">
+                <label class="form-label" style="display: flex; align-items: center; justify-content: space-between;">
+                    <span>📷 Optional: Presented Live Face Photo (For Face Comparison)</span>
+                    <span style="font-weight: normal; font-size: 11px; color: var(--text-muted);">Compare document face vs live photo</span>
+                </label>
+                <input type="file" id="presented_face_file" name="presented_face_file" accept=".jpg,.jpeg,.png" class="form-control">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                <span>🛡️ Start Intelligent Screening Pipeline</span> <span>→</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Quick Demonstration Scenarios Sidebar -->
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>⚡</span>
+                    <span>1-Click Test Scenarios</span>
+                </div>
+            </div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">
+                Quickly evaluate pre-generated synthetic identity documents with distinct risk indicators:
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <a href="{{ url_for('demo.run_scenario', scenario_id=1) }}" class="btn btn-secondary btn-sm" style="justify-content: flex-start; text-align: left; padding: 10px 14px;">
+                    <div>
+                        <div style="font-weight: 600; color: #16a34a;">Scenario 1: Normal Passport</div>
+                        <div style="font-size: 11px; color: var(--text-muted);">Valid MRZ, clean layout, low preliminary risk</div>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('demo.run_scenario', scenario_id=2) }}" class="btn btn-secondary btn-sm" style="justify-content: flex-start; text-align: left; padding: 10px 14px;">
+                    <div>
+                        <div style="font-weight: 600; color: #d97706;">Scenario 2: Expired Visa</div>
+                        <div style="font-size: 11px; color: var(--text-muted);">Past expiry date, medium risk warning</div>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('demo.run_scenario', scenario_id=3) }}" class="btn btn-secondary btn-sm" style="justify-content: flex-start; text-align: left; padding: 10px 14px;">
+                    <div>
+                        <div style="font-weight: 600; color: #d97706;">Scenario 3: OCR vs MRZ Mismatch</div>
+                        <div style="font-size: 11px; color: var(--text-muted);">Altered MRZ line, checksum mismatch</div>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('demo.run_scenario', scenario_id=4) }}" class="btn btn-secondary btn-sm" style="justify-content: flex-start; text-align: left; padding: 10px 14px;">
+                    <div>
+                        <div style="font-weight: 600; color: #dc2626;">Scenario 4: Tampered / ELA Anomaly</div>
+                        <div style="font-size: 11px; color: var(--text-muted);">Modified DOB region, forensic variance warning</div>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('demo.run_scenario', scenario_id=5) }}" class="btn btn-secondary btn-sm" style="justify-content: flex-start; text-align: left; padding: 10px 14px;">
+                    <div>
+                        <div style="font-weight: 600; color: #dc2626;">Scenario 5: Demo Watchlist Match</div>
+                        <div style="font-size: 11px; color: var(--text-muted);">Simulated flagged watchlist record</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Privacy & Security Notice -->
+        <div class="card" style="background-color: #f8fafc; font-size: 12px; color: var(--text-muted);">
+            <b style="color: var(--text-main);">🔒 Secure Processing:</b>
+            <p style="margin-top: 6px; line-height: 1.5;">
+                Uploaded files are stored with random generated filenames and evaluated locally. Automatic data retention is configured for {{ config.DOCUMENT_RETENTION_DAYS if config else 30 }} days.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Processing Stage Animation Modal -->
+<div id="processing-modal" style="display: none; position: fixed; inset: 0; background-color: rgba(15, 23, 42, 0.8); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background-color: #ffffff; border-radius: var(--radius-lg); padding: 36px; width: 440px; box-shadow: var(--shadow-lg); text-align: center;">
+        <div style="font-size: 36px; margin-bottom: 12px;">🛡️</div>
+        <h3 style="font-size: 18px; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">Processing Document</h3>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 24px;">Executing automated preliminary screening modules...</p>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; text-align: left; font-size: 13px;">
+            <div id="stage-upload" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: #f8fafc; border-radius: var(--radius-sm);">
+                <span>1. Upload & File Validation</span>
+                <span class="stage-badge" style="color: #16a34a; font-weight: bold;">⏳</span>
+            </div>
+            <div id="stage-ocr" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: #f8fafc; border-radius: var(--radius-sm);">
+                <span>2. Preprocessing & OCR Extraction</span>
+                <span class="stage-badge" style="color: #16a34a; font-weight: bold;">⏳</span>
+            </div>
+            <div id="stage-mrz" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: #f8fafc; border-radius: var(--radius-sm);">
+                <span>3. ICAO 9303 MRZ Checksum</span>
+                <span class="stage-badge" style="color: #16a34a; font-weight: bold;">⏳</span>
+            </div>
+            <div id="stage-val" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: #f8fafc; border-radius: var(--radius-sm);">
+                <span>4. Date & Consistency Validation</span>
+                <span class="stage-badge" style="color: #16a34a; font-weight: bold;">⏳</span>
+            </div>
+            <div id="stage-for" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: #f8fafc; border-radius: var(--radius-sm);">
+                <span>5. Image Forensics & ELA Analysis</span>
+                <span class="stage-badge" style="color: #16a34a; font-weight: bold;">⏳</span>
+            </div>
+            <div id="stage-face" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: #f8fafc; border-radius: var(--radius-sm);">
+                <span>6. Face Detection & Similarity</span>
+                <span class="stage-badge" style="color: #16a34a; font-weight: bold;">⏳</span>
+            </div>
+            <div id="stage-risk" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: #f8fafc; border-radius: var(--radius-sm);">
+                <span>7. Composite Risk Scoring</span>
+                <span class="stage-badge" style="color: #16a34a; font-weight: bold;">⏳</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block title %}Screening Result #{{ "%06d"|format(screening.id) }} — VeriShield{% endblock %}
+{% block page_title %}Preliminary Screening Assessment #{{ "%06d"|format(screening.id) }}{% endblock %}
+
+{% block content %}
+<!-- Top Action Bar -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+    <div>
+        <div style="font-size: 13px; color: var(--text-muted);">
+            <b>Document Type:</b> {{ screening.document_type }} &bull; <b>Screened:</b> {{ screening.created_at|format_dt }} &bull; <b>SHA-256:</b> <code>{{ document.file_hash[:16] }}...</code>
+        </div>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        <a href="{{ url_for('report.view_report', screening_id=screening.id) }}" class="btn btn-secondary btn-sm" target="_blank">
+            <span>📄 Printable Web Report</span>
+        </a>
+        <a href="{{ url_for('report.download_pdf_report', screening_id=screening.id) }}" class="btn btn-primary btn-sm">
+            <span>📥 Download PDF Report</span>
+        </a>
+        <a href="{{ url_for('dashboard.index') }}" class="btn btn-secondary btn-sm">
+            <span>← Dashboard</span>
+        </a>
+    </div>
+</div>
+
+<div class="grid-2-1">
+    <!-- Left Column: Visuals & Technical Analysis Modules -->
+    <div>
+        <!-- 1. Interactive Document Image Viewer -->
+        <div class="card" style="padding: 0; overflow: hidden;">
+            <div class="viewer-toolbar">
+                <div style="color: #f8fafc; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                    <span>🔍</span> <span>Document Visual Inspection</span>
+                </div>
+                <div class="viewer-tools">
+                    <button type="button" class="viewer-btn btn-zoom-in" title="Zoom In">➕</button>
+                    <span class="zoom-display" style="color: #94a3b8; font-size: 11px; margin: 0 4px; display: flex; align-items: center;">100%</span>
+                    <button type="button" class="viewer-btn btn-zoom-out" title="Zoom Out">➖</button>
+                    <button type="button" class="viewer-btn btn-rotate" title="Rotate 90°">🔄</button>
+                    <button type="button" class="viewer-btn btn-reset" title="Reset View">Fit</button>
+                    <button type="button" class="viewer-btn btn-toggle-overlay" title="Toggle Detection Overlays">Overlays</button>
+                    <button type="button" class="viewer-btn btn-fullscreen" title="Fullscreen">⛶</button>
+                </div>
+            </div>
+
+            <div id="document-viewer" class="viewer-wrapper" style="height: 420px;">
+                <div class="viewer-viewport">
+                    <div class="viewer-canvas-container">
+                        <img class="viewer-doc-image" src="{{ url_for('screening.serve_upload', filename=document.stored_filename) }}" alt="Screened Document">
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 10px 16px; background-color: #f8fafc; border-top: 1px solid var(--border-color); font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between;">
+                <span><b>Controls:</b> Click and drag to pan &bull; Scroll wheel to zoom &bull; Click 'Overlays' to inspect detected face box</span>
+                <span>Original image preserved unaltered</span>
+            </div>
+        </div>
+
+        <!-- 2. Module 1: OCR Extraction & MRZ Analysis -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>🔤</span>
+                    <span>Module 1 — Automated OCR & MRZ Extraction</span>
+                </div>
+                <span class="badge badge-info">Extracted Data</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Field Name</th>
+                            <th>Extracted Value</th>
+                            <th>Confidence</th>
+                            <th>Source Engine</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if extracted_data %}
+                            {% for ed in extracted_data %}
+                            <tr>
+                                <td><b>{{ ed.field_name|replace('_', ' ')|title }}</b></td>
+                                <td>
+                                    {% if 'number' in ed.field_name %}
+                                        <code>{{ ed.field_value|mask_doc }}</code>
+                                    {% else %}
+                                        {{ ed.field_value }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span style="color: #16a34a; font-weight: 600;">{{ ed.confidence }}%</span>
+                                </td>
+                                <td>
+                                    <span class="badge {% if ed.source == 'MRZ' %}badge-pass{% else %}badge-info{% endif %}">
+                                        {{ ed.source }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="4" class="text-muted">No structured OCR fields detected.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. Module 2: Document Validation Checks -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>✔️</span>
+                    <span>Module 2 — Document Validation & Consistency</span>
+                </div>
+                <span class="badge badge-pass">Rule-Based Engine</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Validation Check</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Evaluation Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in validations %}
+                        <tr>
+                            <td><b>{{ v.check_name }}</b></td>
+                            <td><span style="font-size: 11px; color: var(--text-muted);">{{ v.category }}</span></td>
+                            <td>
+                                <span class="badge badge-{{ v.status|lower }}">
+                                    {{ v.status }}
+                                </span>
+                            </td>
+                            <td style="font-size: 12px;">{{ v.message }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4. Module 3: Image Forensics & Tampering Analysis -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>🔬</span>
+                    <span>Module 3 — Computer Vision Image Forensics</span>
+                </div>
+                <span class="badge badge-review">Forensic Suite</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Forensic Check</th>
+                            <th>Indicator Status</th>
+                            <th>Risk Impact</th>
+                            <th>Analysis Details & Technical Findings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in forensics %}
+                        <tr>
+                            <td><b>{{ f.check_name }}</b></td>
+                            <td>
+                                <span class="badge {% if f.status == 'PASS' %}badge-pass{% elif f.status == 'INFO' %}badge-info{% elif f.status == 'WARNING' %}badge-warn{% else %}badge-review{% endif %}">
+                                    {{ f.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if f.score_impact > 0 %}
+                                    <span style="color: #dc2626; font-weight: bold;">+{{ f.score_impact }}</span>
+                                {% else %}
+                                    <span style="color: var(--text-muted);">0</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-size: 12px;">
+                                {{ f.message }}
+                                {% if f.details and f.details.get('ela_overlay_file') %}
+                                    <div style="margin-top: 6px;">
+                                        <a href="{{ url_for('screening.serve_processed', filename=f.details.get('ela_overlay_file')) }}" target="_blank" style="color: var(--primary-color); font-size: 11px; font-weight: 500;">
+                                            🔎 View ELA Difference Map
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 5. Module 4: Face Detection & Comparison -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>👤</span>
+                    <span>Module 4 — Face Detection & Similarity Indicator</span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px; align-items: center;">
+                <div style="text-align: center; padding: 16px; background-color: #f8fafc; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <div style="font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">SIMILARITY INDICATOR</div>
+                    <div style="font-size: 32px; font-weight: 700; color: {% if face and face.similarity_score >= 75 %}#16a34a{% elif face and face.similarity_score >= 50 %}#d97706{% else %}#64748b{% endif %};">
+                        {{ face.similarity_score if face else 0.0 }}%
+                    </div>
+                    <div style="margin-top: 6px;">
+                        <span class="badge {% if face and 'STRONG' in face.status %}badge-pass{% elif face and 'MODERATE' in face.status %}badge-warn{% else %}badge-info{% endif %}">
+                            {{ face.status if face else 'UNABLE TO COMPARE' }}
+                        </span>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="font-weight: 600; font-size: 13px; margin-bottom: 6px; color: var(--text-main);">
+                        {{ face.message if face else 'No face comparison data.' }}
+                    </div>
+                    <p style="font-size: 11px; color: var(--text-muted); line-height: 1.5;">
+                        <b>Technical Notice:</b> Face similarity comparison uses normalized color histograms and structural cosine correlation. It is a preliminary risk indicator only and does not constitute official identity authentication.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Risk Engine, Review Form & Integrity Checks -->
+    <div>
+        <!-- Preliminary Risk Score Card -->
+        <div class="card risk-gauge-card">
+            <div class="metric-label" style="text-align: center;">PRELIMINARY RISK SCORE</div>
+            
+            <div class="risk-circle {{ screening.risk_level|lower }}">
+                <div class="risk-num">{{ screening.risk_score }}</div>
+                <div class="risk-max">/ 100</div>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <span class="badge badge-{{ screening.risk_level|lower }}" style="font-size: 13px; padding: 5px 14px;">
+                    {{ screening.risk_level }} RISK
+                </span>
+            </div>
+
+            <p style="font-size: 12px; color: var(--text-main); font-weight: 500; line-height: 1.4; margin-bottom: 16px;">
+                {{ screening.recommendation }}
+            </p>
+
+            <div style="font-size: 10px; color: var(--text-muted); border-top: 1px solid var(--border-subtle); padding-top: 10px;">
+                Capped between 0–100 &bull; Low (&lt;30), Med (30–59), High (60+)
+            </div>
+        </div>
+
+        <!-- Human Reviewer Action Form -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>👮</span>
+                    <span>Human Reviewer Determination</span>
+                </div>
+            </div>
+
+            <form action="{{ url_for('screening.submit_human_review', screening_id=screening.id) }}" method="POST">
+                <div class="form-group">
+                    <label class="form-label" for="review_status">Decision Status</label>
+                    <select id="review_status" name="review_status" class="form-control" required>
+                        <option value="Pending Review" {% if screening.status == 'Pending Review' %}selected{% endif %}>Pending Review</option>
+                        <option value="Reviewed" {% if screening.status == 'Reviewed' %}selected{% endif %}>Reviewed</option>
+                        <option value="Requires Manual Verification" {% if screening.status == 'Requires Manual Verification' %}selected{% endif %}>Requires Manual Verification</option>
+                        <option value="Cleared After Review" {% if screening.status == 'Cleared After Review' %}selected{% endif %}>Cleared After Review</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="reviewer_notes">Officer / Reviewer Notes</label>
+                    <textarea id="reviewer_notes" name="reviewer_notes" class="form-control" rows="3" placeholder="Add manual inspection observations, physical security check notes, or secondary referral rationales...">{{ screening.reviewer_notes or '' }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <span>💾 Save Review Determination</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Integrity & Watchlist Checks -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>🛡️</span>
+                    <span>System Integrity & Watchlist</span>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; font-size: 12px;">
+                <div style="padding: 10px 12px; border-radius: var(--radius-sm); background-color: {% if screening.is_watchlist_match %}#fef2f2; border: 1px solid #fecaca;{% else %}#f8fafc; border: 1px solid var(--border-color);{% endif %}">
+                    <div style="font-weight: 600; color: {% if screening.is_watchlist_match %}#dc2626{% else %}var(--text-main){% endif %}; margin-bottom: 2px;">
+                        {% if screening.is_watchlist_match %}⚠ DEMO WATCHLIST MATCH{% else %}✓ Demo Watchlist Check{% endif %}
+                    </div>
+                    <div style="color: var(--text-muted); font-size: 11px;">
+                        {% if screening.is_watchlist_match %}
+                            Flagged under demo watchlist database. Manual verification mandatory.
+                        {% else %}
+                            No matches found in Configurable Demo Watchlist.
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="padding: 10px 12px; border-radius: var(--radius-sm); background-color: {% if screening.is_duplicate %}#fffbeb; border: 1px solid #fde68a;{% else %}#f8fafc; border: 1px solid var(--border-color);{% endif %}">
+                    <div style="font-weight: 600; color: {% if screening.is_duplicate %}#d97706{% else %}var(--text-main){% endif %}; margin-bottom: 2px;">
+                        {% if screening.is_duplicate %}⚠ Duplicate Record Indicator{% else %}✓ Duplicate Screen Passed{% endif %}
+                    </div>
+                    <div style="color: var(--text-muted); font-size: 11px;">
+                        {% if screening.is_duplicate %}
+                            Potential duplicate document or identity detected in previous screenings.
+                        {% else %}
+                            First-time document screening record in database.
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ethical & Legal Notice -->
+        <div class="card" style="background-color: #f8fafc; font-size: 11px; color: var(--text-muted);">
+            <b style="color: var(--text-main);">⚖️ Operational Disclaimer:</b>
+            <p style="margin-top: 4px; line-height: 1.4;">
+                VeriShield screening results are preliminary decision-support indicators. The platform does not guarantee fraud detection or authenticate identity. Final determinations must be made by authorized personnel.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Initialize Document Viewer
+    const faceCoords = {% if face and face.document_face_coords %}[{{ face.document_face_coords }}]{% else %}null{% endif %};
+    new DocumentViewer('document-viewer', '{{ url_for("screening.serve_upload", filename=document.stored_filename) }}', faceCoords);
+});
+</script>
+{% endblock %}

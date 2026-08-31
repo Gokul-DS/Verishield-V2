@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>VeriShield Screening Report #{{ "%06d"|format(screening.id) }}</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f8fafc; color: #0f172a; padding: 40px; margin: 0; font-size: 13px; line-height: 1.5; }
+        .report-page { max-width: 800px; margin: 0 auto; background: #ffffff; padding: 48px; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .report-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2563eb; padding-bottom: 16px; margin-bottom: 20px; }
+        .brand-title { font-size: 24px; font-weight: 800; color: #0f172a; }
+        .brand-sub { font-size: 11px; color: #64748b; }
+        .report-meta { text-align: right; font-size: 12px; color: #334155; }
+        .section-title { font-size: 14px; font-weight: 700; color: #1e293b; margin: 20px 0 8px; border-bottom: 1px solid #f1f5f9; padding-bottom: 4px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12px; }
+        th { background: #f8fafc; color: #475569; text-align: left; padding: 8px 10px; border: 1px solid #e2e8f0; font-size: 11px; text-transform: uppercase; }
+        td { padding: 8px 10px; border: 1px solid #e2e8f0; color: #1e293b; }
+        .risk-banner { padding: 14px; border-radius: 6px; margin-bottom: 20px; }
+        .risk-low { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+        .risk-med { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+        .risk-high { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+        .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+        .badge-pass { background: #dcfce7; color: #166534; }
+        .badge-warn { background: #fef3c7; color: #92400e; }
+        .badge-fail { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .disclaimer { font-size: 10px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 12px; margin-top: 24px; line-height: 1.4; }
+        @media print {
+            body { background: #ffffff; padding: 0; }
+            .report-page { border: none; box-shadow: none; padding: 0; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="max-width: 800px; margin: 0 auto 16px; display: flex; justify-content: space-between; align-items: center;">
+        <a href="javascript:history.back()" style="color: #2563eb; text-decoration: none; font-size: 13px; font-weight: 500;">← Back to Result</a>
+        <div>
+            <button onclick="window.print()" style="padding: 8px 16px; background: #2563eb; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">🖨️ Print Report</button>
+            <a href="{{ url_for('report.download_pdf_report', screening_id=screening.id) }}" style="padding: 8px 16px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 4px; text-decoration: none; font-weight: bold; margin-left: 8px;">📥 Download PDF</a>
+        </div>
+    </div>
+
+    <div class="report-page">
+        <!-- Header -->
+        <div class="report-header">
+            <div>
+                <div class="brand-title">VERISHIELD</div>
+                <div class="brand-sub">AI-Based Fake Identity & Document Screening System</div>
+            </div>
+            <div class="report-meta">
+                <b>PRELIMINARY SCREENING REPORT</b><br/>
+                <b>Screening ID:</b> #{{ "%06d"|format(screening.id) }}<br/>
+                <b>Date Generated:</b> {{ current_time_str }}
+            </div>
+        </div>
+
+        <!-- Risk Score Banner -->
+        <div class="risk-banner {% if screening.risk_level == 'LOW' %}risk-low{% elif screening.risk_level == 'MEDIUM' %}risk-med{% else %}risk-high{% endif %}">
+            <div style="font-size: 16px; font-weight: 800;">PRELIMINARY RISK SCORE: {{ screening.risk_score }} / 100 ({{ screening.risk_level }} RISK)</div>
+            <div style="font-size: 12px; margin-top: 4px;">{{ screening.recommendation }}</div>
+        </div>
+
+        <!-- 1. Document Overview -->
+        <div class="section-title">1. Document & Candidate Profile</div>
+        <table>
+            <tr>
+                <td style="width: 25%;"><b>Full Name:</b></td><td style="width: 25%;">{{ screening.full_name }}</td>
+                <td style="width: 25%;"><b>Document Type:</b></td><td style="width: 25%;">{{ screening.document_type }}</td>
+            </tr>
+            <tr>
+                <td><b>Masked Number:</b></td><td><code>{{ screening.document_number|mask_doc }}</code></td>
+                <td><b>Nationality:</b></td><td>{{ screening.nationality or 'N/A' }}</td>
+            </tr>
+            <tr>
+                <td><b>Date of Birth:</b></td><td>{{ screening.dob or 'N/A' }}</td>
+                <td><b>Expiry Date:</b></td><td>{{ screening.expiry_date or 'N/A' }}</td>
+            </tr>
+            <tr>
+                <td><b>Review Status:</b></td><td><b>{{ screening.status }}</b></td>
+                <td><b>File SHA-256:</b></td><td><code style="font-size: 10px;">{{ document.file_hash[:16] }}...</code></td>
+            </tr>
+        </table>
+
+        <!-- 2. Validation Checks -->
+        <div class="section-title">2. Document Validation Checks</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Check Name</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in screening.validation_results %}
+                <tr>
+                    <td><b>{{ v.check_name }}</b></td>
+                    <td>{{ v.category }}</td>
+                    <td><span class="badge badge-{{ v.status|lower }}">{{ v.status }}</span></td>
+                    <td>{{ v.message }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- 3. Forensics -->
+        <div class="section-title">3. Computer Vision Forensic Analysis</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Forensic Indicator</th>
+                    <th>Status</th>
+                    <th>Score Impact</th>
+                    <th>Evaluation Finding</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in screening.forensic_results %}
+                <tr>
+                    <td><b>{{ f.check_name }}</b></td>
+                    <td><span class="badge {% if f.status == 'PASS' %}badge-pass{% elif f.status == 'INFO' %}badge-info{% elif f.status == 'WARNING' %}badge-warn{% else %}badge-fail{% endif %}">{{ f.status }}</span></td>
+                    <td>+{{ f.score_impact }}</td>
+                    <td>{{ f.message }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- 4. Reviewer Notes -->
+        <div class="section-title">4. Human Reviewer Determination</div>
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 12px; margin-bottom: 16px;">
+            <b>Status:</b> {{ screening.status }} &bull; <b>Reviewed By:</b> {{ screening.reviewed_by or 'Officer Pending' }}<br/>
+            <b>Notes:</b> {{ screening.reviewer_notes or 'No manual inspection notes recorded.' }}
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+            <b>LEGAL & OPERATIONAL DISCLAIMER:</b> VeriShield is an automated preliminary screening system designed to assist human reviewers by identifying document inconsistencies and tampering risk indicators. It does NOT make definitive fraud classifications nor does it provide legal authentication of identity. Final determinations must be executed by authorized personnel.
+        </div>
+    </div>
+</body>
+</html>

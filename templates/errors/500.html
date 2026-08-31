@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}500 Server Error — VeriShield{% endblock %}
+{% block page_title %}Internal Server Error{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 40px auto; text-align: center; padding: 48px;">
+    <div style="font-size: 48px; margin-bottom: 16px;">⚠️</div>
+    <h2 style="font-size: 20px; font-weight: 700; color: var(--text-main); margin-bottom: 8px;">500 — Processing Error</h2>
+    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 24px;">An unexpected server error occurred during document processing. Please check image format and try again.</p>
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary">Return to Dashboard</a>
+</div>
+{% endblock %}

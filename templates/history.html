@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Screening History — VeriShield{% endblock %}
+{% block page_title %}Historical Screening Records{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">
+            <span>🕒</span>
+            <span>Screening Records & Audit Search</span>
+        </div>
+        <a href="{{ url_for('screening.new_screening') }}" class="btn btn-primary btn-sm">➕ New Screening</a>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <form method="GET" action="{{ url_for('history.index') }}" style="margin-bottom: 20px;">
+        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 12px; align-items: end;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="search">Search</label>
+                <input type="text" id="search" name="search" class="form-control" placeholder="Search by ID, Name, or Doc Number..." value="{{ search }}">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="doc_type">Document Type</label>
+                <select id="doc_type" name="doc_type" class="form-control">
+                    <option value="">All Types</option>
+                    <option value="Passport" {% if selected_doc_type == 'Passport' %}selected{% endif %}>Passport</option>
+                    <option value="Visa" {% if selected_doc_type == 'Visa' %}selected{% endif %}>Visa</option>
+                    <option value="National ID" {% if selected_doc_type == 'National ID' %}selected{% endif %}>National ID</option>
+                    <option value="Driving License" {% if selected_doc_type == 'Driving License' %}selected{% endif %}>Driving Licence</option>
+                    <option value="Permit" {% if selected_doc_type == 'Permit' %}selected{% endif %}>Permit</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="risk_level">Risk Level</label>
+                <select id="risk_level" name="risk_level" class="form-control">
+                    <option value="">All Risk Levels</option>
+                    <option value="LOW" {% if selected_risk == 'LOW' %}selected{% endif %}>LOW RISK (0–29)</option>
+                    <option value="MEDIUM" {% if selected_risk == 'MEDIUM' %}selected{% endif %}>MEDIUM RISK (30–59)</option>
+                    <option value="HIGH" {% if selected_risk == 'HIGH' %}selected{% endif %}>HIGH RISK (60–100)</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="status">Review Status</label>
+                <select id="status" name="status" class="form-control">
+                    <option value="">All Statuses</option>
+                    <option value="Pending Review" {% if selected_status == 'Pending Review' %}selected{% endif %}>Pending Review</option>
+                    <option value="Reviewed" {% if selected_status == 'Reviewed' %}selected{% endif %}>Reviewed</option>
+                    <option value="Requires Manual Verification" {% if selected_status == 'Requires Manual Verification' %}selected{% endif %}>Requires Manual Verification</option>
+                    <option value="Cleared After Review" {% if selected_status == 'Cleared After Review' %}selected{% endif %}>Cleared After Review</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 6px;">
+                <button type="submit" class="btn btn-primary" style="height: 38px;">Filter</button>
+                <a href="{{ url_for('history.index') }}" class="btn btn-secondary" style="height: 38px;">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <!-- History Table -->
+    {% if pagination and pagination.items %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Screening ID</th>
+                    <th>Document Type</th>
+                    <th>Candidate Name</th>
+                    <th>Masked Number</th>
+                    <th>Risk Score</th>
+                    <th>Risk Level</th>
+                    <th>Date Screened</th>
+                    <th>Review Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in pagination.items %}
+                <tr>
+                    <td><code>#{{ "%06d"|format(s.id) }}</code></td>
+                    <td><b>{{ s.document_type }}</b></td>
+                    <td>{{ s.full_name }}</td>
+                    <td><code>{{ s.document_number|mask_doc }}</code></td>
+                    <td><b>{{ s.risk_score }} / 100</b></td>
+                    <td>
+                        <span class="badge badge-{{ s.risk_level|lower }}">
+                            {{ s.risk_level }}
+                        </span>
+                    </td>
+                    <td>{{ s.created_at|format_dt }}</td>
+                    <td>
+                        <span class="badge {% if s.status == 'Cleared After Review' %}badge-pass{% elif s.status == 'Requires Manual Verification' %}badge-fail{% else %}badge-info{% endif %}">
+                            {{ s.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 6px;">
+                            <a href="{{ url_for('screening.screening_result', screening_id=s.id) }}" class="btn btn-secondary btn-sm" title="View Result">
+                                View
+                            </a>
+                            <a href="{{ url_for('report.download_pdf_report', screening_id=s.id) }}" class="btn btn-secondary btn-sm" title="Download PDF Report">
+                                📥 PDF
+                            </a>
+                            <form action="{{ url_for('history.delete_screening', screening_id=s.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete screening record #{{ s.id }}?');" style="display: inline;">
+                                <button type="submit" class="btn btn-secondary btn-sm" style="color: #dc2626;" title="Delete Record">
+                                    🗑️
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; font-size: 13px; color: var(--text-muted);">
+        <div>
+            Showing {{ pagination.items|length }} of {{ pagination.total }} records (Page {{ pagination.page }} of {{ pagination.pages }})
+        </div>
+        <div style="display: flex; gap: 6px;">
+            {% if pagination.has_prev %}
+                <a href="{{ url_for('history.index', page=pagination.prev_num, search=search, doc_type=selected_doc_type, risk_level=selected_risk, status=selected_status) }}" class="btn btn-secondary btn-sm">← Previous</a>
+            {% endif %}
+            {% if pagination.has_next %}
+                <a href="{{ url_for('history.index', page=pagination.next_num, search=search, doc_type=selected_doc_type, risk_level=selected_risk, status=selected_status) }}" class="btn btn-secondary btn-sm">Next →</a>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div style="padding: 40px; text-align: center; color: var(--text-muted);">
+        <p>No screening records found matching the criteria.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(os.path.join(BASE_DIR, '.env'))
+
+
+class Config:
+    """VeriShield Global Configuration Class"""
+    APP_NAME = os.environ.get('APP_NAME', 'VeriShield')
+    APP_TAGLINE = os.environ.get('APP_TAGLINE', 'Screen smarter. Verify with confidence.')
+    VERSION = '2.0.0-hackathon-prod'
+
+    BASE_DIR = BASE_DIR
+    UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
+    PROCESSED_FOLDER = os.path.join(BASE_DIR, 'processed')
+    REPORTS_FOLDER = os.path.join(BASE_DIR, 'reports')
+    DEMO_DATA_FOLDER = os.path.join(BASE_DIR, 'demo_data')
+
+    SECRET_KEY = os.environ.get('SECRET_KEY', 'verishield-secure-hackathon-key-prod-2026')
+    WTF_CSRF_ENABLED = False
+    MAX_CONTENT_LENGTH = int(os.environ.get('MAX_UPLOAD_SIZE', 10 * 1024 * 1024))
+    ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}
+    ALLOWED_MIME_TYPES = {
+        'image/png', 'image/jpeg', 'image/pjpeg', 'image/jpg',
+        'application/pdf', 'application/x-pdf'
+    }
+
+    DOCUMENT_RETENTION_DAYS = int(os.environ.get('DOCUMENT_RETENTION_DAYS', 30))
+
+    DATABASE_URL = os.environ.get('DATABASE_URL', f"sqlite:///{os.path.join(BASE_DIR, 'verishield.db')}")
+    SQLALCHEMY_DATABASE_URI = DATABASE_URL
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        'pool_recycle': 3600,
+        'pool_pre_ping': True
+    } if 'sqlite' not in DATABASE_URL.lower() else {}
+
+    TESSERACT_PATH = os.environ.get('TESSERACT_PATH', r'C:\Program Files\Tesseract-OCR\tesseract.exe')
+    OCR_CONFIDENCE_THRESHOLD = float(os.environ.get('OCR_CONFIDENCE_THRESHOLD', 40.0))
+
+    # Configurable Risk Weights
+    RISK_WEIGHT_EXPIRED_DOC = int(os.environ.get('RISK_WEIGHT_EXPIRED_DOC', 25))
+    RISK_WEIGHT_REQUIRED_MISSING = int(os.environ.get('RISK_WEIGHT_REQUIRED_MISSING', 10))
+    RISK_WEIGHT_OCR_MRZ_MISMATCH = int(os.environ.get('RISK_WEIGHT_OCR_MRZ_MISMATCH', 20))
+    RISK_WEIGHT_TAMPERING = int(os.environ.get('RISK_WEIGHT_TAMPERING', 20))
+    RISK_WEIGHT_PHOTO_CONCERN = int(os.environ.get('RISK_WEIGHT_PHOTO_CONCERN', 15))
+    RISK_WEIGHT_MRZ_CHECKSUM_FAIL = int(os.environ.get('RISK_WEIGHT_MRZ_CHECKSUM_FAIL', 15))
+    RISK_WEIGHT_DUPLICATE_RECORD = int(os.environ.get('RISK_WEIGHT_DUPLICATE_RECORD', 15))
+    RISK_WEIGHT_WATCHLIST_MATCH = int(os.environ.get('RISK_WEIGHT_WATCHLIST_MATCH', 30))
+    RISK_WEIGHT_FACE_MISMATCH = int(os.environ.get('RISK_WEIGHT_FACE_MISMATCH', 20))
+    RISK_WEIGHT_LOW_IMAGE_QUALITY = int(os.environ.get('RISK_WEIGHT_LOW_IMAGE_QUALITY', 10))
+
+    RISK_THRESHOLD_LOW = int(os.environ.get('RISK_THRESHOLD_LOW', 30))
+    RISK_THRESHOLD_MEDIUM = int(os.environ.get('RISK_THRESHOLD_MEDIUM', 60))
+
+    DEMO_MODE = os.environ.get('DEMO_MODE', 'True').lower() in ('true', '1', 't')
+    DEFAULT_ADMIN_USER = os.environ.get('DEFAULT_ADMIN_USER', 'admin')
+    DEFAULT_ADMIN_EMAIL = os.environ.get('DEFAULT_ADMIN_EMAIL', 'admin@verishield.local')
+    DEFAULT_ADMIN_PASSWORD = os.environ.get('DEFAULT_ADMIN_PASSWORD', 'admin123')
+
+
+for p in [Config.UPLOAD_FOLDER, Config.PROCESSED_FOLDER, Config.REPORTS_FOLDER, Config.DEMO_DATA_FOLDER]:
+    os.makedirs(p, exist_ok=True)

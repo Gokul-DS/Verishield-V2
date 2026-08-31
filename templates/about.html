@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}About VeriShield Architecture — VeriShield{% endblock %}
+{% block page_title %}About VeriShield Platform Architecture{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 900px; margin: 0 auto;">
+    <div class="card-header">
+        <div class="card-title">
+            <span>🛡️</span>
+            <span>VeriShield Technical Architecture</span>
+        </div>
+        <span class="badge badge-info">v{{ version }}</span>
+    </div>
+
+    <div style="font-size: 13px; color: var(--text-main); line-height: 1.6; display: flex; flex-direction: column; gap: 20px;">
+        <div>
+            <h3 style="font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">Problem Statement</h3>
+            <p style="color: var(--text-muted);">
+                Border checkpoints and high-volume verification environments face severe challenges: fake passports, altered photos, modified dates of birth, tampered visa stamps, identity impersonation, expired documents, and human inspection fatigue. Current verification methods rely heavily on slow manual review and basic database lookups.
+            </p>
+        </div>
+
+        <div>
+            <h3 style="font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">The VeriShield Solution</h3>
+            <p style="color: var(--text-muted);">
+                VeriShield provides a multi-layer preliminary automated screening pipeline combining computer vision, OCR, forensic signal processing, and explainable rule-based scoring:
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px;">
+                <div style="padding: 12px; background: #f8fafc; border-radius: 6px; border: 1px solid #e2e8f0;">
+                    <b>Module 1: OCR & MRZ</b><br/>
+                    <span style="font-size: 12px; color: var(--text-muted);">Tesseract OCR extraction, preprocessing filters, and ICAO 9303 check digit verification.</span>
+                </div>
+                <div style="padding: 12px; background: #f8fafc; border-radius: 6px; border: 1px solid #e2e8f0;">
+                    <b>Module 2: Validation</b><br/>
+                    <span style="font-size: 12px; color: var(--text-muted);">Date sanity, format regex, required fields, and OCR vs MRZ cross-field consistency.</span>
+                </div>
+                <div style="padding: 12px; background: #f8fafc; border-radius: 6px; border: 1px solid #e2e8f0;">
+                    <b>Module 3: Forensics</b><br/>
+                    <span style="font-size: 12px; color: var(--text-muted);">Error Level Analysis (ELA), copy-move clone detection, photo border sharpness, and EXIF metadata.</span>
+                </div>
+                <div style="padding: 12px; background: #f8fafc; border-radius: 6px; border: 1px solid #e2e8f0;">
+                    <b>Module 4: Face Similarity</b><br/>
+                    <span style="font-size: 12px; color: var(--text-muted);">Haar Cascade face detection and normalized multi-feature correlation against presented live photos.</span>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h3 style="font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">Technology Stack</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <span class="badge badge-info">Python 3.x</span>
+                <span class="badge badge-info">Flask & Jinja2</span>
+                <span class="badge badge-info">SQLAlchemy ORM</span>
+                <span class="badge badge-info">OpenCV</span>
+                <span class="badge badge-info">Tesseract OCR</span>
+                <span class="badge badge-info">Pillow</span>
+                <span class="badge badge-info">ReportLab PDF</span>
+                <span class="badge badge-info">MSSQL / SQLite</span>
+                <span class="badge badge-info">Pytest</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
