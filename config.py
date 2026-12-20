@@ -18,7 +18,17 @@ class Config:
     REPORTS_FOLDER = os.path.join(BASE_DIR, 'reports')
     DEMO_DATA_FOLDER = os.path.join(BASE_DIR, 'demo_data')
 
-    SECRET_KEY = os.environ.get('SECRET_KEY', 'verishield-secure-hackathon-key-prod-2026')
+    SECRET_KEY = (
+        os.environ.get('SECRET_KEY')
+        or os.environ.get('FLASK_SECRET_KEY')  # Temporary backward compatibility
+    )
+
+    if not SECRET_KEY:
+        raise RuntimeError(
+            "SECRET_KEY is not configured. "
+            "Set a secure SECRET_KEY environment variable before starting VeriShield."
+        )
+
     WTF_CSRF_ENABLED = False
     MAX_CONTENT_LENGTH = int(os.environ.get('MAX_UPLOAD_SIZE', 10 * 1024 * 1024))
     ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}
