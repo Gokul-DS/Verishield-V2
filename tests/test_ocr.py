@@ -21,9 +21,11 @@ def test_ocr_field_parsing():
     assert '1992-05-14' in fields['dob']
 
 
-def test_extract_text_and_fields_fallback():
+def test_extract_text_and_fields_fallback(monkeypatch):
+    monkeypatch.setattr('services.ocr_service.TESSERACT_AVAILABLE', False)
     sample_file = os.path.join(Config.DEMO_DATA_FOLDER, 'demo_scenario_1_normal.png')
-    res = extract_text_and_fields(sample_file, 'Passport', {'full_name': 'ALEX MORGAN', 'document_number': 'L89201145'})
-    assert res['confidence'] > 0
+    res = extract_text_and_fields(sample_file, 'Passport', {'full_name': 'ALEX MORGAN', 'document_number': 'L89201145'}, demo=True)
+    assert res['confidence'] == 0
+    assert res['ocr_mode'] == 'SYNTHETIC_FALLBACK'
     assert 'raw_text' in res
     assert 'extracted_fields' in res

@@ -37,6 +37,27 @@ def validate_document_data(candidate_info, ocr_data, mrz_data):
     4. Consistency Validation (Form vs OCR vs MRZ)
     """
     validation_checks = []
+    if ocr_data.get('ocr_mode') == 'SYNTHETIC_FALLBACK':
+        validation_checks.append({
+            'check_name': 'Demo extraction',
+            'category': 'Evidence source',
+            'status': 'INFO',
+            'score_impact': 0,
+            'message': 'Simulated demo. OCR text and machine-readable fields were generated from sample data.'
+        })
+    elif ocr_data.get('ocr_mode') == 'TESSERACT_LIVE':
+        confidence = ocr_data.get('confidence', 0)
+        if confidence < Config.OCR_CONFIDENCE_THRESHOLD or not ocr_data.get('extracted_fields'):
+            validation_checks.append({
+                'check_name': 'OCR quality',
+                'category': 'Evidence source',
+                'status': 'WARN',
+                'score_impact': 0,
+                'message': 'Check the original scan manually. ' + (
+                    'No structured fields were extracted.' if not ocr_data.get('extracted_fields')
+                    else f'Mean OCR confidence was {confidence}%, below {Config.OCR_CONFIDENCE_THRESHOLD}%.'
+                )
+            })
 
     doc_type = (candidate_info.get('document_type') or 'Passport').strip()
     form_name = (candidate_info.get('full_name') or '').strip()

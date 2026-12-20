@@ -67,13 +67,16 @@
                 <span class="badge badge-info">Extracted Data</span>
             </div>
 
+            {% for check in validations if check.category == 'Evidence source' %}
+                <p role="status" class="alert alert-warning">{{ check.message }}</p>
+            {% endfor %}
             <div class="table-responsive">
                 <table class="table">
                     <thead>
                         <tr>
                             <th>Field Name</th>
                             <th>Extracted Value</th>
-                            <th>Confidence</th>
+                            <th>Mean OCR confidence</th>
                             <th>Source Engine</th>
                         </tr>
                     </thead>
@@ -90,7 +93,13 @@
                                     {% endif %}
                                 </td>
                                 <td>
-                                    <span style="color: #16a34a; font-weight: 600;">{{ ed.confidence }}%</span>
+                                    {% if ed.source in ['SYNTHETIC_FALLBACK', 'HEURISTIC_PARSER', 'DEMO_MRZ'] %}
+                                        Demo data
+                                    {% elif ed.source == 'TESSERACT_LIVE' and ed.confidence %}
+                                        {{ ed.confidence }}%
+                                    {% else %}
+                                        —
+                                    {% endif %}
                                 </td>
                                 <td>
                                     <span class="badge {% if ed.source == 'MRZ' %}badge-pass{% else %}badge-info{% endif %}">
@@ -128,7 +137,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for v in validations %}
+                        {% for v in validations if v.category != 'Evidence source' %}
                         <tr>
                             <td><b>{{ v.check_name }}</b></td>
                             <td><span style="font-size: 11px; color: var(--text-muted);">{{ v.category }}</span></td>

@@ -24,7 +24,7 @@
                 <div id="dropzone" class="dropzone">
                     <div class="dropzone-icon">📄</div>
                     <div class="dropzone-text">Drag & drop document image or PDF here</div>
-                    <div class="dropzone-sub">or click to browse local files (Passport, Visa, ID, License)</div>
+                    <div class="dropzone-sub">Choose a clear scan with readable text. For PDFs, only the first embedded image is screened.</div>
                     <input type="file" id="document_file" name="document_file" accept=".jpg,.jpeg,.png,.pdf" style="display: none;">
                 </div>
 
@@ -38,45 +38,45 @@
                 <div class="form-group">
                     <label class="form-label" for="document_type">Document Type</label>
                     <select id="document_type" name="document_type" class="form-control" required>
-                        <option value="Passport" selected>Passport (ICAO TD3)</option>
-                        <option value="Visa">Travel Visa (TD2 / Stamp)</option>
-                        <option value="National ID">National ID Card (TD1)</option>
-                        <option value="Driving License">Driving Licence</option>
-                        <option value="Permit">Residence / Entry Permit</option>
+                        <option value="Passport" {% if request.form.get('document_type') == 'Passport' %}selected{% endif %}>Passport (ICAO TD3)</option>
+                        <option value="Visa" {% if request.form.get('document_type') == 'Visa' %}selected{% endif %}>Travel Visa (TD2 / Stamp)</option>
+                        <option value="National ID" {% if request.form.get('document_type') == 'National ID' %}selected{% endif %}>National ID Card (TD1)</option>
+                        <option value="Driving License" {% if request.form.get('document_type') == 'Driving License' %}selected{% endif %}>Driving Licence</option>
+                        <option value="Permit" {% if request.form.get('document_type') == 'Permit' %}selected{% endif %}>Residence / Entry Permit</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="document_number">Document Number (Optional - Auto-extracted by OCR)</label>
-                    <input type="text" id="document_number" name="document_number" class="form-control" placeholder="e.g. L89201145">
+                    <input type="text" id="document_number" name="document_number" value="{{ request.form.get('document_number', '') }}" class="form-control" placeholder="e.g. L89201145">
                 </div>
             </div>
 
             <div class="grid-2" style="margin-bottom: 0;">
                 <div class="form-group">
                     <label class="form-label" for="full_name">Full Name (Optional - Auto-extracted)</label>
-                    <input type="text" id="full_name" name="full_name" class="form-control" placeholder="e.g. ALEX MORGAN">
+                    <input type="text" id="full_name" name="full_name" value="{{ request.form.get('full_name', '') }}" class="form-control" placeholder="e.g. ALEX MORGAN">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="nationality">Nationality / Issuing State</label>
-                    <input type="text" id="nationality" name="nationality" class="form-control" placeholder="e.g. UTOPIA">
+                    <input type="text" id="nationality" name="nationality" value="{{ request.form.get('nationality', '') }}" class="form-control" placeholder="e.g. UTOPIA">
                 </div>
             </div>
 
             <div class="grid-3" style="margin-bottom: 12px;">
                 <div class="form-group">
                     <label class="form-label" for="dob">Date of Birth</label>
-                    <input type="date" id="dob" name="dob" class="form-control">
+                    <input type="date" id="dob" name="dob" value="{{ request.form.get('dob', '') }}" class="form-control">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="expiry_date">Expiry Date</label>
-                    <input type="date" id="expiry_date" name="expiry_date" class="form-control">
+                    <input type="date" id="expiry_date" name="expiry_date" value="{{ request.form.get('expiry_date', '') }}" class="form-control">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="gender">Gender</label>
                     <select id="gender" name="gender" class="form-control">
                         <option value="">Auto-Detect</option>
-                        <option value="MALE">Male</option>
-                        <option value="FEMALE">Female</option>
+                        <option value="MALE" {% if request.form.get('gender') == 'MALE' %}selected{% endif %}>Male</option>
+                        <option value="FEMALE" {% if request.form.get('gender') == 'FEMALE' %}selected{% endif %}>Female</option>
                     </select>
                 </div>
             </div>
@@ -151,7 +151,7 @@
         <div class="card" style="background-color: #f8fafc; font-size: 12px; color: var(--text-muted);">
             <b style="color: var(--text-main);">🔒 Secure Processing:</b>
             <p style="margin-top: 6px; line-height: 1.5;">
-                Uploaded files are stored with random generated filenames and evaluated locally. Automatic data retention is configured for {{ config.DOCUMENT_RETENTION_DAYS if config else 30 }} days.
+                Uploads are processed on the server. If OCR fails, choose a clearer scan and try again. Use the demo links above for sample data.
             </p>
         </div>
     </div>

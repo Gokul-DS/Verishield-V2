@@ -1,6 +1,6 @@
 import os
 import shutil
-from datetime import datetime
+from uuid import uuid4
 from flask import Blueprint, redirect, url_for, flash, session
 from config import Config
 from database import db
@@ -40,10 +40,10 @@ def run_scenario(scenario_id):
     }
 
     sc = scenarios_meta.get(scenario_id, scenarios_meta[1])
-    timestamp = int(datetime.utcnow().timestamp())
+    run_id = uuid4().hex
 
     src = os.path.join(Config.DEMO_DATA_FOLDER, sc['file'])
-    stored_name = f"demo_sc{scenario_id}_{timestamp}_{sc['file']}"
+    stored_name = f"demo_sc{scenario_id}_{run_id}_{sc['file']}"
     target_path = os.path.join(Config.UPLOAD_FOLDER, stored_name)
     shutil.copyfile(src, target_path)
 
@@ -74,7 +74,7 @@ def run_scenario(scenario_id):
     }
 
     # Pipeline
-    ocr_res = extract_text_and_fields(target_path, sc['type'], candidate_info)
+    ocr_res = extract_text_and_fields(target_path, sc['type'], candidate_info, demo=True)
     mrz_res = parse_and_validate_mrz(ocr_res.get('raw_text', ''))
     validation_results = validate_document_data(candidate_info, ocr_res, mrz_res)
     face_res = process_face_screening(target_path, pres_face_path if scenario_id == 1 else None)
@@ -111,13 +111,14 @@ def run_scenario(scenario_id):
 
     # Save Extracted Data
     for k, v in ocr_res.get('extracted_fields', {}).items():
-        db.session.add(ExtractedData(document_id=doc_record.id, field_name=k, field_value=str(v), confidence=85.0, source='OCR'))
+        db.session.add(ExtractedData(document_id=doc_record.id, field_name=k, field_value=str(v), confidence=ocr_res['confidence'], source=ocr_res['ocr_mode']))
     if mrz_res.get('has_mrz'):
+        mrz_source = 'DEMO_MRZ' if ocr_res['ocr_mode'] == 'SYNTHETIC_FALLBACK' else 'MRZ'
         for k, v in mrz_res.get('fields', {}).items():
-            db.session.add(ExtractedData(document_id=doc_record.id, field_name=k, field_value=str(v), confidence=95.0, source='MRZ'))
+            db.session.add(ExtractedData(document_id=doc_record.id, field_name=k, field_value=str(v), confidence=ocr_res['confidence'], source=mrz_source))
 
     for v in validation_results:
-        db.session.add(ValidationResult(screening_id=screening.id, check_name=v['check_name'], status=v['status'], message=v['message'], score_impact=v['score_impact']))
+        db.session.add(ValidationResult(screening_id=screening.id, check_name=v['check_name'], category=v['category'], status=v['status'], message=v['message'], score_impact=v['score_impact']))
     for f in forensic_results:
         db.session.add(ForensicResult(screening_id=screening.id, check_name=f['check_name'], status=f['status'], message=f['message'], score_impact=f['score_impact'], details_json=f.get('details_json')))
     db.session.add(FaceResult(screening_id=screening.id, face_detected=face_res['face_detected'], face_count=face_res['face_count'], similarity_score=face_res['similarity_score'], status=face_res['status'], message=face_res['message']))

@@ -100,7 +100,11 @@ def parse_and_validate_mrz(raw_text):
 
         dob_raw = line2[13:19]
         dob_check = line2[19]
-        fields['mrz_dob'] = f"19{dob_raw[0:2]}-{dob_raw[2:4]}-{dob_raw[4:6]}" if int(dob_raw[0:2]) > 30 else f"20{dob_raw[0:2]}-{dob_raw[2:4]}-{dob_raw[4:6]}"
+        if dob_raw.isdigit():
+            century = "19" if int(dob_raw[:2]) > 30 else "20"
+            fields['mrz_dob'] = f"{century}{dob_raw[:2]}-{dob_raw[2:4]}-{dob_raw[4:6]}"
+        else:
+            all_valid = False
 
         sex_raw = line2[20]
         fields['mrz_gender'] = 'MALE' if sex_raw == 'M' else ('FEMALE' if sex_raw == 'F' else 'UNSPECIFIED')
@@ -157,7 +161,11 @@ def parse_and_validate_mrz(raw_text):
 
         dob_raw = line2[0:6]
         dob_check = line2[6]
-        fields['mrz_dob'] = f"19{dob_raw[0:2]}-{dob_raw[2:4]}-{dob_raw[4:6]}" if int(dob_raw[0:2]) > 30 else f"20{dob_raw[0:2]}-{dob_raw[2:4]}-{dob_raw[4:6]}"
+        if dob_raw.isdigit():
+            century = "19" if int(dob_raw[:2]) > 30 else "20"
+            fields['mrz_dob'] = f"{century}{dob_raw[:2]}-{dob_raw[2:4]}-{dob_raw[4:6]}"
+        else:
+            all_valid = False
 
         sex_raw = line2[7]
         fields['mrz_gender'] = 'MALE' if sex_raw == 'M' else ('FEMALE' if sex_raw == 'F' else 'UNSPECIFIED')

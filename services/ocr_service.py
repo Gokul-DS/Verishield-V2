@@ -2,7 +2,6 @@ import os
 import re
 import cv2
 import numpy as np
-from PIL import Image
 from config import Config
 
 # Check Tesseract Availability
@@ -71,47 +70,62 @@ def preprocess_image_for_ocr(image_path):
     return thresh, img, quality_meta
 
 
-def extract_text_and_fields(file_path, doc_type="", candidate_meta=None):
-    """
-    Executes full OCR Extraction pipeline:
-    1. Preprocessing
-    2. OCR Engine (pytesseract or fallback)
-    3. Text Cleaning & Confidence estimation
-    4. Structured Field Extraction via Regex Patterns
-    """
-    if candidate_meta is None:
-        candidate_meta = {}
+class OcrError(Exception):
+    """An extraction failure that can be explained to the uploader."""
 
-    thresh_img, orig_img, quality = preprocess_image_for_ocr(file_path)
+    def __init__(self, message, status_code=422):
+        super().__init__(message)
+        self.status_code = status_code
 
-    raw_text = ""
-    confidence = 0.0
-    ocr_mode = "TESSERACT_LIVE" if TESSERACT_AVAILABLE else "SYNTHETIC_FALLBACK"
 
-    if TESSERACT_AVAILABLE and thresh_img is not None:
+def _read_text(image):
+    if image is None:
+        raise OcrError("This image could not be read. Upload a clear JPG or PNG scan.")
+    if not TESSERACT_AVAILABLE:
+        raise OcrError("OCR is unavailable. Check the server's Tesseract installation and retry.", 503)
+
+    try:
+        data = pytesseract.image_to_data(image, output_type=pytesseract.Output.DICT, timeout=20)
+        text = pytesseract.image_to_string(image, timeout=20).strip()
+    except (RuntimeError, OSError) as exc:
+        raise OcrError("OCR processing failed. Retry with a clear scan or check Tesseract.", 503) from exc
+
+    if not text:
+        raise OcrError("No text was detected. Upload a sharper, well-lit scan of the document.")
+
+    scores = []
+    for value in data.get('conf', []):
         try:
-            # Run pytesseract with data output for confidence calculation
-            data = pytesseract.image_to_data(thresh_img, output_type=pytesseract.Output.DICT)
-            confidences = [int(c) for c in data['conf'] if int(c) >= 0]
-            confidence = float(np.mean(confidences)) if confidences else 50.0
+            score = float(value)
+        except (TypeError, ValueError):
+            continue
+        if 0 <= score <= 100:
+            scores.append(score)
+    return text, round(sum(scores) / len(scores), 1) if scores else 0.0
 
-            raw_text = pytesseract.image_to_string(thresh_img).strip()
-        except Exception:
-            raw_text = ""
 
-    # Fallback to simulated/template OCR extraction if Tesseract returned empty or is unavailable
-    if not raw_text:
+def extract_text_and_fields(file_path, doc_type="", candidate_meta=None, *, demo=False):
+    """Only an explicit demo run may substitute generated text for missing OCR."""
+    candidate_meta = candidate_meta or {}
+    try:
+        image, _, quality = preprocess_image_for_ocr(file_path)
+    except cv2.error as exc:
+        raise OcrError("Unable to process the image. Upload a clear JPG or PNG scan.") from exc
+
+    try:
+        raw_text, confidence = _read_text(image)
+        mode = "TESSERACT_LIVE"
+    except OcrError:
+        if not demo:
+            raise
         raw_text, confidence = generate_heuristic_ocr_text(file_path, doc_type, candidate_meta)
-        ocr_mode = "HEURISTIC_PARSER" if TESSERACT_AVAILABLE else "SYNTHETIC_FALLBACK"
-
-    # Extract structured fields using document-specific regex
-    extracted_fields = parse_document_fields(raw_text, doc_type, candidate_meta)
+        mode = "SYNTHETIC_FALLBACK"
 
     return {
-        'ocr_mode': ocr_mode,
+        'ocr_mode': mode,
         'raw_text': raw_text,
-        'confidence': round(confidence, 1),
-        'extracted_fields': extracted_fields,
+        'confidence': confidence,
+        'extracted_fields': parse_document_fields(raw_text, doc_type, candidate_meta),
         'image_quality': quality
     }
 
@@ -121,6 +135,7 @@ def parse_document_fields(text, doc_type, candidate_meta=None):
     Extracts structured key-value pairs (Name, Document Number, Dates, Nationality, Gender)
     using robust regular expressions tailored per document type.
     """
+    candidate_meta = candidate_meta or {}
     fields = {}
     clean_lines = [l.strip() for l in text.splitlines() if l.strip()]
     full_text = " ".join(clean_lines)
@@ -193,7 +208,6 @@ def parse_document_fields(text, doc_type, candidate_meta=None):
 def generate_heuristic_ocr_text(file_path, doc_type, candidate_meta):
     """
     Fallback OCR engine for offline demonstrations and synthetic test documents.
-    Transparently reports HEURISTIC mode to ensure absolute technical honesty.
     """
     name = (candidate_meta.get('full_name') or 'JOHN DOE').upper()
     num = (candidate_meta.get('document_number') or 'L89201145').upper()
@@ -207,7 +221,7 @@ def generate_heuristic_ocr_text(file_path, doc_type, candidate_meta):
         # Standard TD3 Passport Format with MRZ
         clean_dob = dob.replace('-', '')[2:] if len(dob) >= 10 else '920514'
         clean_exp = expiry.replace('-', '')[2:] if len(expiry) >= 10 else '320513'
-        g_char = 'M' if 'M' in gender else 'F'
+        g_char = gender[:1] if gender[:1] in ('M', 'F') else '<'
         mrz_line1 = f"P<{nat[:3]}<<{name.replace(' ', '<')}<<<<<<<<<<<<<<<<<<<<<<<<<"[:44]
         mrz_line2 = f"{num[:9]:<9}4{nat[:3]}{clean_dob}1{g_char}{clean_exp}8<<<<<<<<<<<<<<02"[:44]
 
@@ -258,5 +272,4 @@ def generate_heuristic_ocr_text(file_path, doc_type, candidate_meta):
             f"EXPIRATION DATE: {expiry}"
         )
 
-    confidence = 88.5
-    return text, confidence
+    return text, 0.0

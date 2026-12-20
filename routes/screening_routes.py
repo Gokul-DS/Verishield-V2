@@ -1,11 +1,9 @@
 import os
-import shutil
 from datetime import datetime
 from flask import (
     Blueprint, render_template, request, redirect, url_for,
-    flash, session, send_from_directory, jsonify
+    flash, session, send_from_directory
 )
-from werkzeug.utils import secure_filename
 from config import Config
 from database import db
 from models.document import Document
@@ -15,7 +13,8 @@ from models.validation_result import ValidationResult
 from models.forensic_result import ForensicResult
 from models.face_result import FaceResult
 from routes.auth_routes import login_required
-from services.ocr_service import extract_text_and_fields
+from services.ocr_service import OcrError
+from services.upload_service import prepare_upload
 from services.mrz_service import parse_and_validate_mrz
 from services.validation_service import validate_document_data
 from services.forensics_service import execute_forensics_pipeline
@@ -26,11 +25,6 @@ from services.risk_service import calculate_screening_risk
 from services.audit_service import log_action
 
 screening_bp = Blueprint('screening', __name__)
-
-
-def allowed_file(filename):
-    """Checks extension against allowed whitelist."""
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in Config.ALLOWED_EXTENSIONS
 
 
 @screening_bp.route('/screening', methods=['GET', 'POST'])
@@ -46,92 +40,6 @@ def new_screening():
         nationality = request.form.get('nationality', '').strip()
         gender = request.form.get('gender', '').strip()
 
-        # Handle Files
-        doc_file = request.files.get('document_file')
-        face_file = request.files.get('presented_face_file')
-        demo_scenario = request.form.get('demo_scenario')
-
-        timestamp = int(datetime.utcnow().timestamp())
-        stored_doc_name = ""
-        target_doc_path = ""
-        stored_face_name = None
-        target_face_path = None
-
-        # 1. Handle Demo Scenario Shortcut
-        if demo_scenario:
-            demo_path = os.path.join(Config.DEMO_DATA_FOLDER, demo_scenario)
-            if os.path.exists(demo_path):
-                stored_doc_name = f"demo_{timestamp}_{demo_scenario}"
-                target_doc_path = os.path.join(Config.UPLOAD_FOLDER, stored_doc_name)
-                shutil.copyfile(demo_path, target_doc_path)
-            else:
-                flash(f"Demo file '{demo_scenario}' not found. Please upload a document.", 'danger')
-                return render_template('upload.html')
-        elif doc_file and doc_file.filename != '':
-            if not allowed_file(doc_file.filename):
-                flash('Invalid document file format. Allowed: JPG, PNG, PDF.', 'danger')
-                return render_template('upload.html')
-            orig_name = secure_filename(doc_file.filename)
-            stored_doc_name = f"{timestamp}_{orig_name}"
-            target_doc_path = os.path.join(Config.UPLOAD_FOLDER, stored_doc_name)
-            doc_file.save(target_doc_path)
-        else:
-            # Fallback to default demo sample if nothing attached
-            from services.demo_generator import generate_all_demo_scenarios
-            generate_all_demo_scenarios()
-            demo_path = os.path.join(Config.DEMO_DATA_FOLDER, 'demo_scenario_1_normal.png')
-            stored_doc_name = f"default_{timestamp}.png"
-            target_doc_path = os.path.join(Config.UPLOAD_FOLDER, stored_doc_name)
-            shutil.copyfile(demo_path, target_doc_path)
-
-        # 2. Handle Presented Face Photo (Optional)
-        if face_file and face_file.filename != '' and allowed_file(face_file.filename):
-            orig_face_name = secure_filename(face_file.filename)
-            stored_face_name = f"face_{timestamp}_{orig_face_name}"
-            target_face_path = os.path.join(Config.UPLOAD_FOLDER, stored_face_name)
-            face_file.save(target_face_path)
-
-        # 3. PDF Conversion if needed
-        ext = os.path.splitext(target_doc_path)[1].lower()
-        if ext == '.pdf':
-            # Convert first page of PDF to image for computer vision & OCR
-            try:
-                from pypdf import PdfReader
-                from PIL import Image
-                reader = PdfReader(target_doc_path)
-                pdf_image_found = False
-                for page in reader.pages:
-                    for img_obj in page.images:
-                        img_bytes = img_obj.data
-                        converted_png = f"pdf_conv_{timestamp}.png"
-                        target_doc_path = os.path.join(Config.UPLOAD_FOLDER, converted_png)
-                        with open(target_doc_path, 'wb') as f:
-                            f.write(img_bytes)
-                        stored_doc_name = converted_png
-                        pdf_image_found = True
-                        break
-                    if pdf_image_found:
-                        break
-            except Exception:
-                pass
-
-        # Compute SHA-256 Hash
-        file_hash = compute_sha256(target_doc_path)
-        file_size = os.path.getsize(target_doc_path)
-
-        # Create Document DB Record
-        doc_record = Document(
-            document_type=document_type,
-            original_filename=doc_file.filename if (doc_file and doc_file.filename) else stored_doc_name,
-            stored_filename=stored_doc_name,
-            file_hash=file_hash,
-            file_size=file_size,
-            presented_face_filename=stored_face_name
-        )
-        db.session.add(doc_record)
-        db.session.flush()
-
-        # Build candidate info dict
         candidate_info = {
             'full_name': full_name,
             'document_type': document_type,
@@ -142,14 +50,50 @@ def new_screening():
             'gender': gender
         }
 
-        # -------------------------------------------------------------
-        # PIPELINE EXECUTION
-        # -------------------------------------------------------------
-        log_action('Screening Started', details=f"Initiated screening for document {document_number or stored_doc_name}")
+        doc_file = request.files.get('document_file')
+        demo_scenario = request.form.get('demo_scenario')
+        if demo_scenario and not doc_file:
+            samples = {
+                'demo_scenario_1_normal.png': 1,
+                'demo_scenario_2_expired.png': 2,
+                'demo_scenario_3_mismatch.png': 3,
+                'demo_scenario_4_tampered.png': 4,
+                'demo_scenario_5_watchlist.png': 5,
+            }
+            if demo_scenario in samples:
+                return redirect(url_for('demo.run_scenario', scenario_id=samples[demo_scenario]))
 
-        # 1. OCR Extraction
-        ocr_res = extract_text_and_fields(target_doc_path, document_type, candidate_info)
-        extracted_fields = ocr_res.get('extracted_fields', {})
+        try:
+            scan = prepare_upload(doc_file, candidate_info, request.files.get('presented_face_file'))
+        except OcrError as exc:
+            flash(str(exc), 'danger')
+            return render_template('upload.html')
+
+        target_doc_path = str(scan.path)
+        target_face_path = str(scan.face_path) if scan.face_path else None
+        ocr_res = scan.ocr
+        extracted_fields = ocr_res['extracted_fields']
+        mrz_res = parse_and_validate_mrz(ocr_res['raw_text'])
+        # Compare with the original form before using OCR to fill gaps.
+        validation_results = validate_document_data(candidate_info, ocr_res, mrz_res)
+
+        log_action('Screening Started', details='Document scan accepted for analysis.')
+        # Compute SHA-256 Hash
+        file_hash = compute_sha256(target_doc_path)
+        file_size = os.path.getsize(target_doc_path)
+
+        # Create Document DB Record
+        doc_record = Document(
+            document_type=document_type,
+            original_filename=doc_file.filename,
+            stored_filename=scan.path.name,
+            mime_type='image/png' if scan.path.suffix == '.png' else 'image/jpeg',
+            file_hash=file_hash,
+            file_size=file_size,
+            presented_face_filename=scan.face_path.name if scan.face_path else None
+        )
+        db.session.add(doc_record)
+        db.session.flush()
 
         # Populate missing form fields from OCR if not entered manually
         if not full_name and extracted_fields.get('full_name'):
@@ -174,26 +118,22 @@ def new_screening():
                 document_id=doc_record.id,
                 field_name=fname,
                 field_value=str(fval),
-                confidence=ocr_res.get('confidence', 80.0),
+                confidence=ocr_res['confidence'],
                 source=ocr_res.get('ocr_mode', 'OCR')
             )
             db.session.add(ed)
 
         # 2. MRZ Parsing
-        mrz_res = parse_and_validate_mrz(ocr_res.get('raw_text', ''))
         if mrz_res.get('has_mrz'):
             for m_key, m_val in mrz_res.get('fields', {}).items():
                 ed = ExtractedData(
                     document_id=doc_record.id,
                     field_name=m_key,
                     field_value=str(m_val),
-                    confidence=95.0,
+                    confidence=ocr_res['confidence'],
                     source='MRZ'
                 )
                 db.session.add(ed)
-
-        # 3. Document Validation
-        validation_results = validate_document_data(candidate_info, ocr_res, mrz_res)
 
         # 4. Face Detection & Comparison
         face_res = process_face_screening(target_doc_path, target_face_path)

@@ -1,5 +1,4 @@
 import os
-import shutil
 from datetime import datetime
 from flask import Blueprint, request, jsonify, session
 from werkzeug.utils import secure_filename
@@ -12,7 +11,8 @@ from models.validation_result import ValidationResult
 from models.forensic_result import ForensicResult
 from models.face_result import FaceResult
 from models.watchlist_record import WatchlistRecord
-from services.ocr_service import extract_text_and_fields
+from services.ocr_service import OcrError
+from services.upload_service import prepare_upload
 from services.mrz_service import parse_and_validate_mrz
 from services.validation_service import validate_document_data
 from services.forensics_service import execute_forensics_pipeline
@@ -128,33 +128,40 @@ def api_screen():
     doc_type = request.form.get('document_type', 'Passport')
     doc_number = request.form.get('document_number', '')
 
-    timestamp = int(datetime.utcnow().timestamp())
-    orig_name = secure_filename(doc_file.filename)
-    stored_name = f"api_{timestamp}_{orig_name}"
-    target_path = os.path.join(Config.UPLOAD_FOLDER, stored_name)
-    doc_file.save(target_path)
-
-    file_hash = compute_sha256(target_path)
-    file_size = os.path.getsize(target_path)
-
-    doc_record = Document(
-        document_type=doc_type,
-        original_filename=orig_name,
-        stored_filename=stored_name,
-        file_hash=file_hash,
-        file_size=file_size
-    )
-    db.session.add(doc_record)
-    db.session.flush()
-
     candidate_info = {
         'full_name': full_name,
         'document_type': doc_type,
         'document_number': doc_number
     }
 
-    # Execute Pipeline
-    ocr_res = extract_text_and_fields(target_path, doc_type, candidate_info)
+    try:
+        scan = prepare_upload(doc_file, candidate_info)
+    except OcrError as exc:
+        return jsonify({'status': 'error', 'message': str(exc)}), exc.status_code
+
+    target_path = str(scan.path)
+    ocr_res = scan.ocr
+    orig_name = secure_filename(doc_file.filename)
+    file_hash = compute_sha256(target_path)
+    file_size = os.path.getsize(target_path)
+
+    doc_record = Document(
+        document_type=doc_type,
+        original_filename=orig_name,
+        stored_filename=scan.path.name,
+        mime_type='image/png' if scan.path.suffix == '.png' else 'image/jpeg',
+        file_hash=file_hash,
+        file_size=file_size
+    )
+    db.session.add(doc_record)
+    db.session.flush()
+
+    for field, value in ocr_res['extracted_fields'].items():
+        db.session.add(ExtractedData(
+            document_id=doc_record.id, field_name=field, field_value=str(value),
+            confidence=ocr_res['confidence'], source=ocr_res['ocr_mode']
+        ))
+
     mrz_res = parse_and_validate_mrz(ocr_res.get('raw_text', ''))
     validation_results = validate_document_data(candidate_info, ocr_res, mrz_res)
     face_res = process_face_screening(target_path)
@@ -187,7 +194,7 @@ def api_screen():
     db.session.flush()
 
     for v in validation_results:
-        db.session.add(ValidationResult(screening_id=screening.id, check_name=v['check_name'], status=v['status'], message=v['message'], score_impact=v['score_impact']))
+        db.session.add(ValidationResult(screening_id=screening.id, check_name=v['check_name'], category=v['category'], status=v['status'], message=v['message'], score_impact=v['score_impact']))
     for f in forensic_results:
         db.session.add(ForensicResult(screening_id=screening.id, check_name=f['check_name'], status=f['status'], message=f['message'], score_impact=f['score_impact']))
     db.session.add(FaceResult(screening_id=screening.id, face_detected=face_res['face_detected'], face_count=face_res['face_count'], similarity_score=face_res['similarity_score'], status=face_res['status'], message=face_res['message']))
@@ -198,6 +205,9 @@ def api_screen():
         'status': 'success',
         'data': {
             'screening_id': screening.id,
+            'ocr_mode': ocr_res['ocr_mode'],
+            'ocr_confidence': ocr_res['confidence'],
+            'ocr_warnings': [v['message'] for v in validation_results if v['category'] == 'Evidence source'],
             'risk_score': screening.risk_score,
             'risk_level': screening.risk_level,
             'recommendation': screening.recommendation,
