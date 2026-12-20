@@ -1,84 +1,33 @@
+from pathlib import Path
+
 import os
-import json
 import cv2
 import numpy as np
-from config import Config
+from flask import current_app, has_app_context
 
 
 def detect_faces(image_path):
-    """
-    Detects faces in an image using OpenCV with multi-engine support:
-    1. Haar Cascade Classifier if available in OpenCV build.
-    2. Computer Vision Skin-Tone HSV/YCbCr & Contour Aspect Ratio detector fallback.
-    Returns: (face_count, face_bounding_boxes, primary_face_crop)
-    """
-    if not os.path.exists(image_path):
+    """Return only detections made by the bundled OpenCV frontal-face classifier."""
+    if not Path(image_path).is_file():
         return 0, [], None
 
-    img = cv2.imread(image_path)
+    img = cv2.imread(str(image_path))
     if img is None:
         return 0, [], None
 
-    h, w = img.shape[:2]
-    faces = []
-
-    # 1. Attempt Haar Cascade if present in cv2
-    if hasattr(cv2, 'CascadeClassifier') and hasattr(cv2, 'data') and hasattr(cv2.data, 'haarcascades'):
-        try:
-            gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-            cascade_path = cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
-            face_cascade = cv2.CascadeClassifier(cascade_path)
-            detected = face_cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=4, minSize=(50, 50))
-            if len(detected) > 0:
-                faces = [list(f) for f in detected]
-        except Exception:
-            faces = []
-
-    # 2. Resilient Skin-Tone & Contour Detection Fallback
-    if len(faces) == 0:
-        try:
-            hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-            # Standard skin tone range in HSV
-            lower_skin = np.array([0, 30, 60], dtype=np.uint8)
-            upper_skin = np.array([25, 200, 255], dtype=np.uint8)
-            skin_mask = cv2.inRange(hsv, lower_skin, upper_skin)
-
-            # Morphological smoothing
-            kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
-            skin_mask = cv2.morphologyEx(skin_mask, cv2.MORPH_CLOSE, kernel)
-            skin_mask = cv2.morphologyEx(skin_mask, cv2.MORPH_OPEN, kernel)
-
-            contours, _ = cv2.findContours(skin_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-            candidate_faces = []
-            for cnt in contours:
-                area = cv2.contourArea(cnt)
-                if area > 2500:  # Minimum portrait face area
-                    bx, by, bw, bh = cv2.boundingRect(cnt)
-                    aspect_ratio = float(bw) / (bh + 1e-5)
-                    # Faces typically have aspect ratio between 0.55 and 1.15
-                    if 0.55 <= aspect_ratio <= 1.15 and bw >= 45 and bh >= 50:
-                        candidate_faces.append([int(bx), int(by), int(bw), int(bh)])
-
-            if candidate_faces:
-                # Sort by area descending
-                faces = sorted(candidate_faces, key=lambda f: f[2] * f[3], reverse=True)
-            elif w > 200 and h > 200:
-                # If synthetic document has standard portrait position (left side, e.g. x:30-200, y:70-260)
-                # probe left third region
-                left_crop = img[int(h * 0.15):int(h * 0.65), int(w * 0.04):int(w * 0.32)]
-                if left_crop.size > 0:
-                    faces = [[int(w * 0.04), int(h * 0.15), int(w * 0.28), int(h * 0.5)]]
-        except Exception:
-            faces = []
-
-    if len(faces) == 0:
+    model_path = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
+    model = cv2.CascadeClassifier(str(model_path))
+    if model.empty():
+        raise RuntimeError("The OpenCV portrait classifier is missing.")
+    gray = cv2.equalizeHist(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY))
+    detected = model.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(40, 40))
+    faces = sorted([list(map(int, box)) for box in detected],
+                   key=lambda box: box[2] * box[3], reverse=True)
+    if not faces:
         return 0, [], None
 
-    # Extract primary face crop
-    fx, fy, fw, fh = faces[0]
-    face_crop = img[fy:fy + fh, fx:fx + fw]
-
-    return len(faces), faces, face_crop
+    x, y, width, height = faces[0]
+    return len(faces), faces, img[y:y + height, x:x + width]
 
 
 def compute_face_similarity(doc_face_crop, pres_face_crop):
@@ -131,6 +80,20 @@ def process_face_screening(doc_image_path, presented_image_path=None):
     if face_detected and len(doc_faces) > 0:
         fx, fy, fw, fh = doc_faces[0]
         face_coords_str = f"{fx},{fy},{fw},{fh}"
+
+    if has_app_context() and not current_app.config['DEMO_MODE']:
+        message = f"Detected {doc_count} potential portrait(s) on the scan."
+        if presented_image_path:
+            presented_count, _, _ = detect_faces(presented_image_path)
+            message += f" Detected {presented_count} in the comparison photo."
+        return {
+            'face_detected': face_detected,
+            'face_count': doc_count,
+            'document_face_coords': face_coords_str if doc_count == 1 else None,
+            'similarity_score': None,
+            'status': 'MANUAL COMPARISON',
+            'message': message + " Review the original images manually."
+        }
 
     if not presented_image_path or not os.path.exists(presented_image_path):
         if face_detected:

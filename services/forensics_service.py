@@ -95,7 +95,7 @@ def analyze_ela_compression(img, file_path):
             'check_name': 'Compression Analysis (ELA)',
             'status': 'INFO',
             'score_impact': 0,
-            'message': f"Standard compression check completed.",
+            'message': "Compression analysis unavailable. Inspect the original manually.",
             'details_json': json.dumps({'error': str(e)})
         }
     finally:
@@ -118,9 +118,9 @@ def analyze_copy_move_regions(img):
         if descriptors is None or len(keypoints) < 20:
             return {
                 'check_name': 'Duplicate / Copy-Move Region',
-                'status': 'PASS',
+                'status': 'INFO',
                 'score_impact': 0,
-                'message': 'No obvious duplicate feature clusters detected.',
+                'message': 'Too few image features for a copy-move check.',
                 'details_json': json.dumps({'keypoint_count': 0, 'clone_pairs': 0})
             }
 
@@ -157,9 +157,9 @@ def analyze_copy_move_regions(img):
     except Exception as e:
         return {
             'check_name': 'Duplicate / Copy-Move Region',
-            'status': 'PASS',
+            'status': 'INFO',
             'score_impact': 0,
-            'message': 'No cloned image regions detected.',
+            'message': 'Copy-move analysis unavailable. Inspect the original manually.',
             'details_json': json.dumps({'error': str(e)})
         }
 
@@ -175,14 +175,14 @@ def analyze_photo_region(img, face_coords=None):
     if not face_coords:
         # Fallback to general face detector
         count, faces, crop = detect_faces(img) if isinstance(img, str) else (0, [], None)
-        if len(faces) > 0:
+        if len(faces) == 1:
             face_coords = faces[0]
 
     if face_coords is None or len(face_coords) != 4:
         return {
             'check_name': 'Photo Region Integrity',
             'status': 'REVIEW',
-            'score_impact': 5,
+            'score_impact': 0,
             'message': 'Portrait photo region could not be automatically isolated for border analysis.',
             'details_json': json.dumps({'face_detected': False})
         }
@@ -249,17 +249,15 @@ def analyze_stamp_seal_region(img, doc_type=""):
 
     stamp_pixel_ratio = float(np.sum(stamp_mask > 0)) / (img.shape[0] * img.shape[1])
 
-    if stamp_pixel_ratio > 0.01:
-        status = 'PASS'
-        msg = f"Official ink stamp region detected ({round(stamp_pixel_ratio * 100, 2)}% coverage) with normal edge distribution."
-    else:
-        status = 'REVIEW'
-        msg = "No distinctive visa stamp or security seal detected in expected color spectrum."
+    # Colour coverage alone cannot distinguish seals from ordinary artwork.
+    status = 'INFO'
+    msg = (f"Red or blue pixels cover {stamp_pixel_ratio:.1%} of the image. "
+           "Inspect the stamp manually. Colour cannot establish its presence or authenticity.")
 
     return {
         'check_name': 'Stamp & Seal Analysis',
         'status': status,
-        'score_impact': 0 if status == 'PASS' else 5,
+        'score_impact': 0,
         'message': msg,
         'details_json': json.dumps({'stamp_pixel_ratio': round(stamp_pixel_ratio, 4)})
     }
@@ -342,7 +340,7 @@ def execute_forensics_pipeline(file_path, doc_type="", face_coords=None):
 
     if not face_coords:
         _, faces, _ = detect_faces(file_path)
-        if len(faces) > 0:
+        if len(faces) == 1:
             face_coords = faces[0]
 
     results = []

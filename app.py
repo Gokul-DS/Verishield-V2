@@ -27,7 +27,8 @@ def create_app(config_class=Config):
     app.register_blueprint(audit_bp)
     app.register_blueprint(settings_bp)
     app.register_blueprint(api_bp)
-    app.register_blueprint(demo_bp)
+    if app.config['DEMO_MODE']:
+        app.register_blueprint(demo_bp)
     app.register_blueprint(info_bp)
 
     # Custom Jinja Template Filters
@@ -75,7 +76,7 @@ def create_app(config_class=Config):
             'current_time_str': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
             'is_logged_in': 'user_id' in session,
             'current_user': user,
-            'demo_mode': Config.DEMO_MODE
+            'demo_mode': app.config['DEMO_MODE']
         }
 
     # Root Route
@@ -104,13 +105,19 @@ def create_app(config_class=Config):
 app = create_app()
 
 if __name__ == '__main__':
-    from services.demo_generator import generate_all_demo_scenarios
-    generate_all_demo_scenarios()
-    print("=" * 65)
-    print("🛡️  VERISHIELD — AI-Based Fake Identity & Document Screening System")
-    print("=" * 65)
-    print("✓ Local Server URL: http://127.0.0.1:5000")
-    print("✓ Demo Credentials: admin / admin123")
-    print("✓ Status: Ready for Screening & Hackathon Evaluation")
-    print("=" * 65)
-    app.run(debug=True, host='127.0.0.1', port=5000)
+    if app.config['DEMO_MODE']:
+        from services.demo_generator import generate_all_demo_scenarios
+        generate_all_demo_scenarios()
+        print("Demo credentials: admin / admin123")
+    else:
+        print("Live screening with local PP-OCRv6 inference.")
+    print("Open http://127.0.0.1:5000/")
+    if os.environ.get('VERISHIELD_OPEN_BROWSER') == '1':
+        import webbrowser
+        from werkzeug.serving import make_server
+
+        with make_server('127.0.0.1', 5000, app, threaded=True) as server:
+            webbrowser.open('http://127.0.0.1:5000/')
+            server.serve_forever()
+    else:
+        app.run(debug=False, host='127.0.0.1', port=5000)

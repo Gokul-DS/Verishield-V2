@@ -25,21 +25,21 @@
                     <span style="color: var(--text-muted);">OCR Engine Status:</span>
                     <b>{{ ocr_status }}</b>
                 </div>
-                <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
+{% if demo_mode %}                <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
                     <span style="color: var(--text-muted);">Configured Tesseract Path:</span>
                     <code style="font-size: 11px;">{{ config.TESSERACT_PATH }}</code>
-                </div>
+                </div>{% endif %}
                 <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
                     <span style="color: var(--text-muted);">Max Upload Size:</span>
                     <b>{{ (config.MAX_CONTENT_LENGTH / (1024*1024))|round(1) }} MB</b>
                 </div>
                 <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">
                     <span style="color: var(--text-muted);">Document Retention Period:</span>
-                    <b>{{ config.DOCUMENT_RETENTION_DAYS }} Days</b>
+                    <b>Manual deletion</b>
                 </div>
                 <div style="display: flex; justify-content: space-between;">
                     <span style="color: var(--text-muted);">Demo Mode Active:</span>
-                    <span class="badge badge-pass">ENABLED</span>
+                    <span class="badge badge-pass">{{ "ENABLED" if demo_mode else "DISABLED" }}</span>
                 </div>
             </div>
         </div>
@@ -62,13 +62,13 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="new_password">New Password (min 6 characters)</label>
-                    <input type="password" id="new_password" name="new_password" class="form-control" required minlength="6">
+                    <label class="form-label" for="new_password">New Password (min 12 characters)</label>
+                    <input type="password" id="new_password" name="new_password" class="form-control" required minlength="12">
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="confirm_password">Confirm New Password</label>
-                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" required minlength="6">
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" required minlength="12">
                 </div>
 
                 <button type="submit" class="btn btn-primary" style="width: 100%;">Update Password</button>
@@ -89,10 +89,10 @@
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px;">
-                <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+{% if demo_mode %}                <div style="display: flex; justify-content: space-between; padding: 4px 0;">
                     <span>Demo Watchlist Match Weight:</span>
                     <b>+{{ config.RISK_WEIGHT_WATCHLIST_MATCH }}</b>
-                </div>
+                </div>{% endif %}
                 <div style="display: flex; justify-content: space-between; padding: 4px 0;">
                     <span>Expired Document Weight:</span>
                     <b>+{{ config.RISK_WEIGHT_EXPIRED_DOC }}</b>
@@ -105,10 +105,10 @@
                     <span>Image Forensics / ELA Tampering Weight:</span>
                     <b>+{{ config.RISK_WEIGHT_TAMPERING }}</b>
                 </div>
-                <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+{% if demo_mode %}                <div style="display: flex; justify-content: space-between; padding: 4px 0;">
                     <span>Face Similarity Discrepancy Weight:</span>
                     <b>+{{ config.RISK_WEIGHT_FACE_MISMATCH }}</b>
-                </div>
+                </div>{% endif %}
                 <div style="display: flex; justify-content: space-between; padding: 4px 0;">
                     <span>MRZ Checksum Algorithm Failure Weight:</span>
                     <b>+{{ config.RISK_WEIGHT_MRZ_CHECKSUM_FAIL }}</b>
@@ -124,7 +124,8 @@
             </div>
         </div>
 
-        <!-- Demo Watchlist Manager -->
+        {% if demo_mode %}
+<!-- Demo Watchlist Manager -->
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
@@ -188,6 +189,7 @@
                 </div>
             </form>
         </div>
+{% endif %}
     </div>
 </div>
 {% endblock %}

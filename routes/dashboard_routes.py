@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template
+from flask import current_app, Blueprint, render_template
 from routes.auth_routes import login_required
 from models.screening import Screening
 from models.document import Document
@@ -23,7 +23,9 @@ def index():
 
     recent_screenings = Screening.query.order_by(Screening.id.desc()).limit(8).all()
     db_diagnostics = get_db_diagnostics()
-    ocr_status = "Available (Tesseract Live)" if is_ocr_available() else "Demo Mode (Synthetic/Heuristic)"
+    ocr_status = current_app.config['OCR_ENGINE']
+    if current_app.config['DEMO_MODE'] and not is_ocr_available():
+        ocr_status = 'Demo scenarios only (Tesseract unavailable)'
 
     return render_template(
         'dashboard.html',

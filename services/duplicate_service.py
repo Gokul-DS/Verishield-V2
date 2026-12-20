@@ -1,5 +1,6 @@
 import hashlib
 import re
+from sqlalchemy import func
 from models.document import Document
 from models.screening import Screening
 
@@ -51,7 +52,7 @@ def check_duplicate_records(candidate_info, file_hash, current_doc_id=None):
 
     # 2. Document Number Check
     if doc_number:
-        query = Screening.query.filter(Screening.document_number.ilike(doc_number))
+        query = Screening.query.filter(func.upper(Screening.document_number) == doc_number)
         num_matches = query.all()
         if num_matches:
             matched_ids = [s.id for s in num_matches]
@@ -69,7 +70,7 @@ def check_duplicate_records(candidate_info, file_hash, current_doc_id=None):
         identity_matches = []
         for c in candidates:
             c_name_clean = re.sub(r'[^A-Z0-9]', '', (c.full_name or '').upper())
-            if name_clean == c_name_clean:
+            if name_clean and name_clean == c_name_clean:
                 identity_matches.append(c.id)
 
         if identity_matches:

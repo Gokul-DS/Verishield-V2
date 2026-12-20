@@ -1,5 +1,9 @@
 import pytest
 import os
+# Isolate the module-level Flask app and legacy demo fixtures.
+os.environ['DEMO_MODE'] = 'true'
+os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
+
 from app import create_app
 from config import Config
 from database import db

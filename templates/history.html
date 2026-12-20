@@ -37,6 +37,7 @@
                 <label class="form-label" for="risk_level">Risk Level</label>
                 <select id="risk_level" name="risk_level" class="form-control">
                     <option value="">All Risk Levels</option>
+                    <option value="UNRATED" {% if selected_risk == 'UNRATED' %}selected{% endif %}>UNRATED</option>
                     <option value="LOW" {% if selected_risk == 'LOW' %}selected{% endif %}>LOW RISK (0–29)</option>
                     <option value="MEDIUM" {% if selected_risk == 'MEDIUM' %}selected{% endif %}>MEDIUM RISK (30–59)</option>
                     <option value="HIGH" {% if selected_risk == 'HIGH' %}selected{% endif %}>HIGH RISK (60–100)</option>
@@ -85,7 +86,7 @@
                     <td><b>{{ s.document_type }}</b></td>
                     <td>{{ s.full_name }}</td>
                     <td><code>{{ s.document_number|mask_doc }}</code></td>
-                    <td><b>{{ s.risk_score }} / 100</b></td>
+                    <td><b>{{ '—' if s.reported_score is none else s.reported_score ~ ' / 100' }}</b></td>
                     <td>
                         <span class="badge badge-{{ s.risk_level|lower }}">
                             {{ s.risk_level }}

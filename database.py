@@ -1,4 +1,5 @@
-import os
+import sys
+from getpass import getpass
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
 from werkzeug.security import generate_password_hash
@@ -34,13 +35,26 @@ def seed_initial_data(app):
     # Admin User
     admin = User.query.filter_by(username=Config.DEFAULT_ADMIN_USER).first()
     if not admin:
+        password = app.config['DEFAULT_ADMIN_PASSWORD']
+        if not app.config['DEMO_MODE']:
+            if not password and sys.stdin and sys.stdin.isatty():
+                print("Create the local VeriShield administrator password (12+ characters).")
+                password = getpass("New password: ")
+                if password != getpass("Confirm password: "):
+                    raise RuntimeError("Passwords differ. Run setup again.")
+            if not password or len(password) < 12:
+                raise RuntimeError("Set LIVE_ADMIN_PASSWORD to at least 12 characters for the first run.")
         admin = User(
             username=Config.DEFAULT_ADMIN_USER,
             email=Config.DEFAULT_ADMIN_EMAIL,
-            password_hash=generate_password_hash(Config.DEFAULT_ADMIN_PASSWORD),
+            password_hash=generate_password_hash(password),
             role='admin'
         )
         db.session.add(admin)
+
+    if not app.config['DEMO_MODE']:
+        db.session.commit()
+        return
 
     # Demo Watchlist Records
     demo_watchlist = [

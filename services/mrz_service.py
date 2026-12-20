@@ -1,3 +1,4 @@
+from datetime import date
 import re
 
 
@@ -24,29 +25,19 @@ def detect_mrz_lines(raw_text):
     """
     Scans raw OCR text for MRZ lines matching TD1 (3x30), TD2 (2x36), or TD3 (2x44).
     """
-    lines = [re.sub(r'[^A-Z0-9<]', '', l.upper()) for l in raw_text.splitlines() if len(l.strip()) >= 25]
-
-    # Look for TD3 Passport lines (44 chars)
-    td3_candidates = [l for l in lines if len(l) >= 40 and ('<' in l or l.startswith('P<') or l.startswith('P'))]
-    if len(td3_candidates) >= 2:
-        l1 = td3_candidates[-2][:44].ljust(44, '<')
-        l2 = td3_candidates[-1][:44].ljust(44, '<')
-        return 'TD3', [l1, l2]
-
-    # Look for TD1 ID Card lines (30 chars)
-    td1_candidates = [l for l in lines if len(l) >= 28 and len(l) <= 34]
-    if len(td1_candidates) >= 3:
-        l1 = td1_candidates[-3][:30].ljust(30, '<')
-        l2 = td1_candidates[-2][:30].ljust(30, '<')
-        l3 = td1_candidates[-1][:30].ljust(30, '<')
-        return 'TD1', [l1, l2, l3]
-
-    # Look for TD2 Visa / ID lines (36 chars)
-    td2_candidates = [l for l in lines if len(l) >= 34 and len(l) <= 38]
-    if len(td2_candidates) >= 2:
-        l1 = td2_candidates[-2][:36].ljust(36, '<')
-        l2 = td2_candidates[-1][:36].ljust(36, '<')
-        return 'TD2', [l1, l2]
+    # Preserve positions. Padding, truncation and unrelated lines can invent a match.
+    lines = [re.sub(r'\s+', '', line.upper()) for line in raw_text.splitlines() if line.strip()]
+    for index, first in enumerate(lines):
+        if not re.match(r'^[PIACV][A-Z<][A-Z<]{3}', first):
+            continue
+        for kind, width, count in [('TD3', 44, 2), ('TD1', 30, 3), ('TD2', 36, 2)]:
+            group = lines[index:index + count]
+            if len(group) != count or not all(
+                len(line) == width and re.fullmatch(r'[A-Z0-9<]+', line) for line in group
+            ):
+                continue
+            if '<<' in (group[2] if kind == 'TD1' else first):
+                return kind, group
 
     return None, []
 
@@ -70,143 +61,63 @@ def parse_and_validate_mrz(raw_text):
             'has_mrz': False,
             'format': None,
             'fields': {},
-            'checksum_valid': True,  # Not applicable
+            'checksum_valid': None,  # Not applicable
             'checksum_details': [],
             'summary_message': 'No Machine Readable Zone (MRZ) detected in document.'
         }
 
-    fields = {}
-    checksum_details = []
-    all_valid = True
+    # ICAO Doc 9303 Parts 4, 5 and 6. Only the common fixed-length layouts
+    # are supported. Extended numbers and unreadable dates require inspection.
+    first, second = mrz_lines[:2]
+    fields = {'doc_code': first[:2].replace('<', ''),
+              'issuing_country': first[2:5].replace('<', '')}
+    checks = []
 
-    if mrz_type == 'TD3':
-        # TD3: Passport (2 lines x 44 chars)
-        line1, line2 = mrz_lines[0], mrz_lines[1]
+    def check(label, value, printed):
+        calculated = compute_mrz_check_digit(value)
+        checks.append({'field': label + ' Checksum', 'expected': printed,
+                       'calculated': calculated, 'valid': calculated == printed})
 
-        # Line 1: P<UTO<<SURNAME<<GIVEN<NAMES<<<<<<<<<<<<<<<<<<
-        fields['doc_code'] = line1[0:2].replace('<', '')
-        fields['issuing_country'] = line1[2:5].replace('<', '')
+    if mrz_type == 'TD1':
+        number, birth, expiry = first[5:15], second[:7], second[8:15]
+        name, sex, nationality = mrz_lines[2], second[7], second[15:18]
+        composite = first[5:] + second[:7] + second[8:15] + second[18:29]
+    else:
+        number, birth, expiry = second[:10], second[13:20], second[21:28]
+        name, sex, nationality = first[5:], second[20], second[10:13]
+        composite = number + birth + second[21:-1]
 
-        name_part = line1[5:].replace('<<', ' ').replace('<', ' ').strip()
-        fields['mrz_name'] = name_part.title()
+    fields['mrz_name'] = ' '.join(name.replace('<', ' ').split()).title()
+    fields['mrz_doc_number'] = number[:-1].replace('<', '')
+    fields['mrz_nationality'] = nationality.replace('<', '')
+    fields['mrz_gender'] = {'M': 'MALE', 'F': 'FEMALE'}.get(sex, 'UNSPECIFIED')
+    for label, value in [('Document Number', number), ('Date of Birth', birth),
+                         ('Expiry Date', expiry)]:
+        check(label, value[:-1], value[-1])
+    if not first.startswith('V'):
+        if mrz_type == 'TD3' and second[28:43] != '<' * 15:
+            check('Optional Data', second[28:42], second[42])
+        check('Composite', composite, second[-1])
 
-        # Line 2: DOCNUM4NATYYMMDD1GYYMMDD8<<<<<<<<<<<<<<02
-        doc_num_raw = line2[0:9]
-        doc_num_check = line2[9]
-        fields['mrz_doc_number'] = doc_num_raw.replace('<', '')
+    for key, raw in [('mrz_dob', birth[:6]), ('mrz_expiry', expiry[:6])]:
+        if raw.isdigit():
+            year = 2000 + int(raw[:2])
+            if key == 'mrz_dob' and raw > date.today().strftime('%y%m%d'):
+                year -= 100
+            try:
+                fields[key] = date(year, int(raw[2:4]), int(raw[4:])).isoformat()
+            except ValueError:
+                pass
 
-        nationality_raw = line2[10:13].replace('<', '')
-        fields['mrz_nationality'] = nationality_raw
-
-        dob_raw = line2[13:19]
-        dob_check = line2[19]
-        if dob_raw.isdigit():
-            century = "19" if int(dob_raw[:2]) > 30 else "20"
-            fields['mrz_dob'] = f"{century}{dob_raw[:2]}-{dob_raw[2:4]}-{dob_raw[4:6]}"
-        else:
-            all_valid = False
-
-        sex_raw = line2[20]
-        fields['mrz_gender'] = 'MALE' if sex_raw == 'M' else ('FEMALE' if sex_raw == 'F' else 'UNSPECIFIED')
-
-        exp_raw = line2[21:27]
-        exp_check = line2[27]
-        fields['mrz_expiry'] = f"20{exp_raw[0:2]}-{exp_raw[2:4]}-{exp_raw[4:6]}"
-
-        # Checksum validations
-        # 1. Doc Number
-        calc_doc_chk = compute_mrz_check_digit(doc_num_raw)
-        doc_chk_pass = (calc_doc_chk == doc_num_check)
-        checksum_details.append({
-            'field': 'Document Number Checksum',
-            'expected': doc_num_check,
-            'calculated': calc_doc_chk,
-            'valid': doc_chk_pass
-        })
-        if not doc_chk_pass:
-            all_valid = False
-
-        # 2. DOB Checksum
-        calc_dob_chk = compute_mrz_check_digit(dob_raw)
-        dob_chk_pass = (calc_dob_chk == dob_check)
-        checksum_details.append({
-            'field': 'Date of Birth Checksum',
-            'expected': dob_check,
-            'calculated': calc_dob_chk,
-            'valid': dob_chk_pass
-        })
-        if not dob_chk_pass:
-            all_valid = False
-
-        # 3. Expiry Checksum
-        calc_exp_chk = compute_mrz_check_digit(exp_raw)
-        exp_chk_pass = (calc_exp_chk == exp_check)
-        checksum_details.append({
-            'field': 'Expiry Date Checksum',
-            'expected': exp_check,
-            'calculated': calc_exp_chk,
-            'valid': exp_chk_pass
-        })
-        if not exp_chk_pass:
-            all_valid = False
-
-    elif mrz_type == 'TD1':
-        # TD1: Identity Cards (3 lines x 30 chars)
-        line1, line2, line3 = mrz_lines[0], mrz_lines[1], mrz_lines[2]
-        fields['doc_code'] = line1[0:2].replace('<', '')
-        fields['issuing_country'] = line1[2:5].replace('<', '')
-        doc_num_raw = line1[5:14]
-        doc_num_check = line1[14]
-        fields['mrz_doc_number'] = doc_num_raw.replace('<', '')
-
-        dob_raw = line2[0:6]
-        dob_check = line2[6]
-        if dob_raw.isdigit():
-            century = "19" if int(dob_raw[:2]) > 30 else "20"
-            fields['mrz_dob'] = f"{century}{dob_raw[:2]}-{dob_raw[2:4]}-{dob_raw[4:6]}"
-        else:
-            all_valid = False
-
-        sex_raw = line2[7]
-        fields['mrz_gender'] = 'MALE' if sex_raw == 'M' else ('FEMALE' if sex_raw == 'F' else 'UNSPECIFIED')
-
-        exp_raw = line2[8:14]
-        exp_check = line2[14]
-        fields['mrz_expiry'] = f"20{exp_raw[0:2]}-{exp_raw[2:4]}-{exp_raw[4:6]}"
-
-        name_part = line3.replace('<<', ' ').replace('<', ' ').strip()
-        fields['mrz_name'] = name_part.title()
-
-        calc_doc_chk = compute_mrz_check_digit(doc_num_raw)
-        doc_chk_pass = (calc_doc_chk == doc_num_check)
-        checksum_details.append({'field': 'Document Number Checksum', 'expected': doc_num_check, 'calculated': calc_doc_chk, 'valid': doc_chk_pass})
-        if not doc_chk_pass: all_valid = False
-
-    elif mrz_type == 'TD2':
-        # TD2: Visa / 2-line ID (2 lines x 36 chars)
-        line1, line2 = mrz_lines[0], mrz_lines[1]
-        fields['doc_code'] = line1[0:2].replace('<', '')
-        fields['issuing_country'] = line1[2:5].replace('<', '')
-        name_part = line1[5:].replace('<<', ' ').replace('<', ' ').strip()
-        fields['mrz_name'] = name_part.title()
-
-        doc_num_raw = line2[0:9]
-        doc_num_check = line2[9]
-        fields['mrz_doc_number'] = doc_num_raw.replace('<', '')
-
-        calc_doc_chk = compute_mrz_check_digit(doc_num_raw)
-        doc_chk_pass = (calc_doc_chk == doc_num_check)
-        checksum_details.append({'field': 'Document Number Checksum', 'expected': doc_num_check, 'calculated': calc_doc_chk, 'valid': doc_chk_pass})
-        if not doc_chk_pass: all_valid = False
-
-    msg = "✓ MRZ checksum valid (ICAO Doc 9303 compliant)." if all_valid else "⚠ MRZ checksum mismatch detected. (Screening indicator - does not by itself prove fraud)."
-
+    valid = all(item['valid'] for item in checks)
+    valid = valid and all(fields.get(k) for k in ('mrz_dob', 'mrz_expiry', 'mrz_doc_number'))
     return {
         'has_mrz': True,
         'format': mrz_type,
         'fields': fields,
         'raw_mrz_lines': mrz_lines,
-        'checksum_valid': all_valid,
-        'checksum_details': checksum_details,
-        'summary_message': msg
+        'checksum_valid': bool(valid),
+        'checksum_details': checks,
+        'summary_message': ('The tested MRZ check digits match.' if valid else
+                            'Review the MRZ. A field was unreadable or a check digit failed.')
     }

@@ -16,7 +16,7 @@
         </div>
 
         <form id="screening-form" action="{{ url_for('screening.new_screening') }}" method="POST" enctype="multipart/form-data">
-            <input type="hidden" id="demo_scenario" name="demo_scenario" value="">
+
 
             <!-- Drag & Drop Zone -->
             <div class="form-group">
@@ -47,18 +47,18 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="document_number">Document Number (Optional - Auto-extracted by OCR)</label>
-                    <input type="text" id="document_number" name="document_number" value="{{ request.form.get('document_number', '') }}" class="form-control" placeholder="e.g. L89201145">
+                    <input type="text" id="document_number" name="document_number" value="{{ request.form.get('document_number', '') }}" class="form-control" placeholder="As printed">
                 </div>
             </div>
 
             <div class="grid-2" style="margin-bottom: 0;">
                 <div class="form-group">
                     <label class="form-label" for="full_name">Full Name (Optional - Auto-extracted)</label>
-                    <input type="text" id="full_name" name="full_name" value="{{ request.form.get('full_name', '') }}" class="form-control" placeholder="e.g. ALEX MORGAN">
+                    <input type="text" id="full_name" name="full_name" value="{{ request.form.get('full_name', '') }}" class="form-control" placeholder="As printed">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="nationality">Nationality / Issuing State</label>
-                    <input type="text" id="nationality" name="nationality" value="{{ request.form.get('nationality', '') }}" class="form-control" placeholder="e.g. UTOPIA">
+                    <input type="text" id="nationality" name="nationality" value="{{ request.form.get('nationality', '') }}" class="form-control" placeholder="As printed">
                 </div>
             </div>
 
@@ -84,8 +84,8 @@
             <!-- Optional Presented Face Upload -->
             <div class="form-group" style="padding: 16px; background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm); margin-bottom: 24px;">
                 <label class="form-label" style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>📷 Optional: Presented Live Face Photo (For Face Comparison)</span>
-                    <span style="font-weight: normal; font-size: 11px; color: var(--text-muted);">Compare document face vs live photo</span>
+                    <span>📷 Optional: Comparison Photo (For Face Comparison)</span>
+                    <span style="font-weight: normal; font-size: 11px; color: var(--text-muted);">Compare the two images manually</span>
                 </label>
                 <input type="file" id="presented_face_file" name="presented_face_file" accept=".jpg,.jpeg,.png" class="form-control">
             </div>
@@ -98,6 +98,7 @@
 
     <!-- Quick Demonstration Scenarios Sidebar -->
     <div>
+{% if demo_mode %}
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
@@ -147,11 +148,18 @@
             </div>
         </div>
 
+{% else %}
+        <div class="card">
+            <h3>Prepare the scan</h3>
+            <p>Use a sharp, upright JPG or PNG with all four edges visible. For a scanned PDF, only the first embedded image is read.</p>
+            <p>Form entries are compared with the scan. Missing text stays unverified. A reviewer must compare portraits manually.</p>
+        </div>
+{% endif %}
         <!-- Privacy & Security Notice -->
         <div class="card" style="background-color: #f8fafc; font-size: 12px; color: var(--text-muted);">
             <b style="color: var(--text-main);">🔒 Secure Processing:</b>
             <p style="margin-top: 6px; line-height: 1.5;">
-                Uploads are processed on the server. If OCR fails, choose a clearer scan and try again. Use the demo links above for sample data.
+                Uploads are processed on the server. If OCR fails, choose a clearer scan and try again. {% if demo_mode %}Use the demo links above for sample data.{% else %}Use only authorized documents. Scans and reports stay on this computer until removed.{% endif %}
             </p>
         </div>
     </div>
@@ -162,38 +170,8 @@
     <div style="background-color: #ffffff; border-radius: var(--radius-lg); padding: 36px; width: 440px; box-shadow: var(--shadow-lg); text-align: center;">
         <div style="font-size: 36px; margin-bottom: 12px;">🛡️</div>
         <h3 style="font-size: 18px; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">Processing Document</h3>
-        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 24px;">Executing automated preliminary screening modules...</p>
-
-        <div style="display: flex; flex-direction: column; gap: 10px; text-align: left; font-size: 13px;">
-            <div id="stage-upload" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: #f8fafc; border-radius: var(--radius-sm);">
-                <span>1. Upload & File Validation</span>
-                <span class="stage-badge" style="color: #16a34a; font-weight: bold;">⏳</span>
-            </div>
-            <div id="stage-ocr" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: #f8fafc; border-radius: var(--radius-sm);">
-                <span>2. Preprocessing & OCR Extraction</span>
-                <span class="stage-badge" style="color: #16a34a; font-weight: bold;">⏳</span>
-            </div>
-            <div id="stage-mrz" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: #f8fafc; border-radius: var(--radius-sm);">
-                <span>3. ICAO 9303 MRZ Checksum</span>
-                <span class="stage-badge" style="color: #16a34a; font-weight: bold;">⏳</span>
-            </div>
-            <div id="stage-val" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: #f8fafc; border-radius: var(--radius-sm);">
-                <span>4. Date & Consistency Validation</span>
-                <span class="stage-badge" style="color: #16a34a; font-weight: bold;">⏳</span>
-            </div>
-            <div id="stage-for" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: #f8fafc; border-radius: var(--radius-sm);">
-                <span>5. Image Forensics & ELA Analysis</span>
-                <span class="stage-badge" style="color: #16a34a; font-weight: bold;">⏳</span>
-            </div>
-            <div id="stage-face" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: #f8fafc; border-radius: var(--radius-sm);">
-                <span>6. Face Detection & Similarity</span>
-                <span class="stage-badge" style="color: #16a34a; font-weight: bold;">⏳</span>
-            </div>
-            <div id="stage-risk" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: #f8fafc; border-radius: var(--radius-sm);">
-                <span>7. Composite Risk Scoring</span>
-                <span class="stage-badge" style="color: #16a34a; font-weight: bold;">⏳</span>
-            </div>
-        </div>
+        <p role="status">Reading the scan and checking the available evidence. The first scan also loads the local model.</p>
+        <progress aria-label="Screening in progress"></progress>
     </div>
 </div>
 {% endblock %}

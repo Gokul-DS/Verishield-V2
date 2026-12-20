@@ -1,3 +1,4 @@
+from flask import current_app
 from database import db
 from models.watchlist_record import WatchlistRecord
 
@@ -7,6 +8,8 @@ def check_demo_watchlist(document_number):
     Checks document number against the local demonstration watchlist database.
     Clearly labeled as DEMO / CONFIGURABLE WATCHLIST.
     """
+    if not current_app.config['DEMO_MODE']:
+        return {'is_match': False, 'record': None, 'message': 'Watchlist check disabled.'}
     if not document_number:
         return {
             'is_match': False,

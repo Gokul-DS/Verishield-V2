@@ -1,3 +1,5 @@
+from xml.sax.saxutils import escape
+from flask import current_app
 import os
 import io
 from datetime import datetime
@@ -113,15 +115,17 @@ def generate_pdf_report(screening, document, user=None):
     # 2. RISK SCORE BANNER
     # =========================================================================
     risk_color = colors.HexColor('#16A34A') if screening.risk_level == 'LOW' else (
-        colors.HexColor('#D97706') if screening.risk_level == 'MEDIUM' else colors.HexColor('#DC2626')
+        colors.HexColor('#D97706') if screening.risk_level in ('MEDIUM', 'UNRATED') else colors.HexColor('#DC2626')
     )
     risk_bg = colors.HexColor('#F0FDF4') if screening.risk_level == 'LOW' else (
-        colors.HexColor('#FFFBEB') if screening.risk_level == 'MEDIUM' else colors.HexColor('#FEF2F2')
+        colors.HexColor('#FFFBEB') if screening.risk_level in ('MEDIUM', 'UNRATED') else colors.HexColor('#FEF2F2')
     )
 
+    heading = ("UNRATED — Manual verification required" if screening.reported_score is None else
+               f"PRELIMINARY RISK SCORE: {screening.risk_score} / 100 ({screening.risk_level} RISK)")
     risk_data = [
         [
-            Paragraph(f"<font size=11><b>PRELIMINARY RISK SCORE: {screening.risk_score} / 100</b></font><br/><font size=9><b>CLASSIFICATION: {screening.risk_level} RISK</b></font><br/><font size=8>{screening.recommendation}</font>", ParagraphStyle('RiskText', parent=body_style, textColor=risk_color))
+            Paragraph(f"<font size=11><b>{heading}</b></font><br/><font size=8>{screening.recommendation}</font>", ParagraphStyle('RiskText', parent=body_style, textColor=risk_color))
         ]
     ]
     t_risk = Table(risk_data, colWidths=[7.6 * inch])
@@ -141,12 +145,12 @@ def generate_pdf_report(screening, document, user=None):
     # =========================================================================
     elements.append(Paragraph("1. Document & Identity Overview", section_title_style))
     profile_data = [
-        [Paragraph("<b>Full Name:</b>", body_style), Paragraph(screening.full_name or 'N/A', body_bold),
-         Paragraph("<b>Document Type:</b>", body_style), Paragraph(screening.document_type or 'N/A', body_bold)],
-        [Paragraph("<b>Masked Number:</b>", body_style), Paragraph(mask_doc_number(screening.document_number), body_bold),
-         Paragraph("<b>Nationality:</b>", body_style), Paragraph(screening.nationality or 'N/A', body_bold)],
-        [Paragraph("<b>Date of Birth:</b>", body_style), Paragraph(screening.dob or 'N/A', body_bold),
-         Paragraph("<b>Expiry Date:</b>", body_style), Paragraph(screening.expiry_date or 'N/A', body_bold)],
+        [Paragraph("<b>Full Name:</b>", body_style), Paragraph(escape(screening.full_name or 'N/A'), body_bold),
+         Paragraph("<b>Document Type:</b>", body_style), Paragraph(escape(screening.document_type or 'N/A'), body_bold)],
+        [Paragraph("<b>Masked Number:</b>", body_style), Paragraph(escape(mask_doc_number(screening.document_number)), body_bold),
+         Paragraph("<b>Nationality:</b>", body_style), Paragraph(escape(screening.nationality or 'N/A'), body_bold)],
+        [Paragraph("<b>Date of Birth:</b>", body_style), Paragraph(escape(screening.dob or 'N/A'), body_bold),
+         Paragraph("<b>Expiry Date:</b>", body_style), Paragraph(escape(screening.expiry_date or 'N/A'), body_bold)],
         [Paragraph("<b>File SHA-256:</b>", body_style), Paragraph(f"<font size=7>{document.file_hash[:20]}...</font>" if document else 'N/A', body_style),
          Paragraph("<b>Review Status:</b>", body_style), Paragraph(f"<b>{screening.status}</b>", body_bold)],
     ]
@@ -172,7 +176,7 @@ def generate_pdf_report(screening, document, user=None):
             Paragraph(v.check_name, body_style),
             Paragraph(v.category, body_style),
             Paragraph(f"<font color='{st_color}'><b>{v.status}</b></font>", body_style),
-            Paragraph(v.message, body_style)
+            Paragraph(escape(v.message), body_style)
         ])
     t_val = Table(val_table_data, colWidths=[2.0 * inch, 1.3 * inch, 0.9 * inch, 3.4 * inch])
     t_val.setStyle(TableStyle([
@@ -196,7 +200,7 @@ def generate_pdf_report(screening, document, user=None):
             Paragraph(f.check_name, body_style),
             Paragraph(f"<font color='{fst_color}'><b>{f.status}</b></font>", body_style),
             Paragraph(f"+{f.score_impact}" if f.score_impact > 0 else "0", body_style),
-            Paragraph(f.message, body_style)
+            Paragraph(escape(f.message), body_style)
         ])
     t_for = Table(forensic_table_data, colWidths=[2.2 * inch, 1.0 * inch, 0.7 * inch, 3.7 * inch])
     t_for.setStyle(TableStyle([
@@ -214,12 +218,16 @@ def generate_pdf_report(screening, document, user=None):
     # =========================================================================
     face_obj = screening.face_results[0] if screening.face_results else None
     face_text = f"Status: {face_obj.status} ({face_obj.similarity_score}%) — {face_obj.message}" if face_obj else "No face comparison data."
+    if face_obj and face_obj.similarity_score is None:
+        face_text = face_obj.message
     wl_text = "⚠ DEMO WATCHLIST MATCH DETECTED" if screening.is_watchlist_match else "✓ No matching record in Configurable Demo Watchlist."
+    if not current_app.config['DEMO_MODE']:
+        wl_text = "Unavailable. No external database queried."
     dup_text = "⚠ Potential duplicate record flagged in historical screenings." if screening.is_duplicate else "✓ First-time document screening (no duplicates)."
 
     misc_data = [
         [Paragraph("<b>Face Comparison:</b>", body_style), Paragraph(face_text, body_style)],
-        [Paragraph("<b>Demo Watchlist:</b>", body_style), Paragraph(wl_text, body_style)],
+        [Paragraph("<b>Watchlist:</b>", body_style), Paragraph(wl_text, body_style)],
         [Paragraph("<b>Duplicate Screen:</b>", body_style), Paragraph(dup_text, body_style)],
     ]
     t_misc = Table(misc_data, colWidths=[1.8 * inch, 5.8 * inch])
@@ -239,7 +247,7 @@ def generate_pdf_report(screening, document, user=None):
     review_notes = screening.reviewer_notes or "No manual reviewer notes recorded."
     reviewed_by = screening.reviewed_by or (user.username if user else "Officer Pending")
     rev_data = [
-        [Paragraph(f"<b>Human Reviewer Determination:</b> {screening.status} | <b>Officer:</b> {reviewed_by}<br/><b>Notes:</b> {review_notes}", body_style)]
+        [Paragraph(f"<b>Human Reviewer Determination:</b> {screening.status} | <b>Officer:</b> {escape(reviewed_by)}<br/><b>Notes:</b> {escape(review_notes)}", body_style)]
     ]
     t_rev = Table(rev_data, colWidths=[7.6 * inch])
     t_rev.setStyle(TableStyle([

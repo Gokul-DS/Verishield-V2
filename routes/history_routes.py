@@ -37,7 +37,7 @@ def index():
     if doc_type:
         query = query.filter(Screening.document_type == doc_type)
 
-    if risk_level in ['LOW', 'MEDIUM', 'HIGH']:
+    if risk_level in ['LOW', 'MEDIUM', 'HIGH', 'UNRATED']:
         query = query.filter(Screening.risk_level == risk_level)
 
     if status:

@@ -23,15 +23,16 @@ class DocumentViewer {
         this.viewport = this.container.querySelector('.viewer-viewport');
         this.canvasContainer = this.container.querySelector('.viewer-canvas-container');
         this.imgElement = this.container.querySelector('.viewer-doc-image');
-        this.zoomDisplay = this.container.querySelector('.zoom-display');
+        const card = this.container.parentElement;
+        this.zoomDisplay = card.querySelector('.zoom-display');
 
         // Buttons
-        this.btnZoomIn = this.container.querySelector('.btn-zoom-in');
-        this.btnZoomOut = this.container.querySelector('.btn-zoom-out');
-        this.btnRotate = this.container.querySelector('.btn-rotate');
-        this.btnReset = this.container.querySelector('.btn-reset');
-        this.btnFullscreen = this.container.querySelector('.btn-fullscreen');
-        this.btnToggleOverlay = this.container.querySelector('.btn-toggle-overlay');
+        this.btnZoomIn = card.querySelector('.btn-zoom-in');
+        this.btnZoomOut = card.querySelector('.btn-zoom-out');
+        this.btnRotate = card.querySelector('.btn-rotate');
+        this.btnReset = card.querySelector('.btn-reset');
+        this.btnFullscreen = card.querySelector('.btn-fullscreen');
+        this.btnToggleOverlay = card.querySelector('.btn-toggle-overlay');
 
         if (this.btnZoomIn) this.btnZoomIn.addEventListener('click', () => this.zoom(0.2));
         if (this.btnZoomOut) this.btnZoomOut.addEventListener('click', () => this.zoom(-0.2));
@@ -93,7 +94,7 @@ class DocumentViewer {
 
     toggleFullscreen() {
         if (!document.fullscreenElement) {
-            this.container.requestFullscreen().catch(() => {});
+            this.container.parentElement.requestFullscreen().catch(() => {});
         } else {
             document.exitFullscreen().catch(() => {});
         }
@@ -113,23 +114,28 @@ class DocumentViewer {
     renderOverlays() {
         if (!this.canvasContainer || !this.imgElement) return;
 
-        // Render detected face bounding box if available
-        if (this.faceCoords && this.faceCoords.length === 4) {
-            const [fx, fy, fw, fh] = this.faceCoords;
-            const box = document.createElement('div');
-            box.className = 'overlay-box face';
-            // Position relative to natural image dimensions
-            this.imgElement.onload = () => {
-                const nw = this.imgElement.naturalWidth || 750;
-                const nh = this.imgElement.naturalHeight || 480;
-                box.style.left = `${(fx / nw) * 100}%`;
-                box.style.top = `${(fy / nh) * 100}%`;
-                box.style.width = `${(fw / nw) * 100}%`;
-                box.style.height = `${(fh / nh) * 100}%`;
-                box.title = `Detected Face Portrait (${fw}x${fh}px)`;
+        const draw = () => {
+            const { naturalWidth: width, naturalHeight: height } = this.imgElement;
+            if (!width || !height) return;
+            const addBox = ([x, y, w, h], kind) => {
+                const box = document.createElement('div');
+                box.className = 'overlay-box ' + kind;
+                Object.assign(box.style, {
+                    left: x / width * 100 + '%', top: y / height * 100 + '%',
+                    width: w / width * 100 + '%', height: h / height * 100 + '%',
+                    display: this.overlaysVisible ? 'block' : 'none'
+                });
+                if (kind === 'text') {
+                    box.style.border = '1px solid #0d9488';
+                    box.style.backgroundColor = 'rgba(13,148,136,.08)';
+                }
+                this.canvasContainer.appendChild(box);
             };
-            this.canvasContainer.appendChild(box);
-        }
+            this.overlayBoxes.forEach(rect => addBox(rect, 'text'));
+            if (this.faceCoords) addBox(this.faceCoords, 'face');
+        };
+        if (this.imgElement.complete) draw();
+        else this.imgElement.addEventListener('load', draw, { once: true });
     }
 
     updateTransform() {

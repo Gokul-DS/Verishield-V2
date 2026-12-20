@@ -9,10 +9,10 @@
     <div class="metric-card border-blue">
         <div class="metric-label">Total Documents Screened</div>
         <div class="metric-value">{{ total }}</div>
-        <div class="metric-sub">Historical screening sessions</div>
+        <div class="metric-sub">{{ total - low_risk - med_risk - high_risk }} unrated</div>
     </div>
     <div class="metric-card border-low">
-        <div class="metric-label">Low Risk Verified</div>
+        <div class="metric-label">Low preliminary risk</div>
         <div class="metric-value" style="color: #16a34a;">{{ low_risk }}</div>
         <div class="metric-sub">Score 0–29 (Standard profile)</div>
     </div>
@@ -49,6 +49,7 @@
     </div>
 </div>
 
+{% if demo_mode %}
 <!-- 1-Click Judge Demo Scenarios Strip -->
 <div class="card" style="padding: 18px 24px; margin-bottom: 28px; background-color: #f0fdf4; border: 1px solid #bbf7d0;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
@@ -76,6 +77,12 @@
     </div>
 </div>
 
+{% else %}
+<div class="card" style="margin-bottom:24px">
+    <h3>Live document screening</h3>
+    <p>PP-OCRv6 reads the uploaded scan locally. Compare extracted fields with the original and review any warnings before making a decision. A low score does not prove authenticity.</p>
+</div>
+{% endif %}
 <!-- Recent Screenings Table -->
 <div class="card">
     <div class="card-header">
@@ -109,7 +116,7 @@
                     <td><span style="font-weight: 500;">{{ s.document_type }}</span></td>
                     <td><b>{{ s.full_name }}</b></td>
                     <td><code>{{ s.document_number|mask_doc }}</code></td>
-                    <td><b>{{ s.risk_score }} / 100</b></td>
+                    <td><b>{{ '—' if s.reported_score is none else s.reported_score ~ ' / 100' }}</b></td>
                     <td>
                         <span class="badge badge-{{ s.risk_level|lower }}">
                             {{ s.risk_level }}

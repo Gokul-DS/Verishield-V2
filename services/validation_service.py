@@ -45,6 +45,26 @@ def validate_document_data(candidate_info, ocr_data, mrz_data):
             'score_impact': 0,
             'message': 'Simulated demo. OCR text and machine-readable fields were generated from sample data.'
         })
+    elif ocr_data.get('ocr_mode') == 'PP-OCRv6':
+        confidence = ocr_data['confidence']
+        lines = ocr_data['line_count']
+        lowest = ocr_data['lowest_confidence']
+        summary = (f"PP-OCRv6 read {lines} text regions. Mean recognition confidence "
+                   f"{confidence}%, lowest {lowest}%.")
+        warnings = []
+        if lowest < Config.OCR_CONFIDENCE_THRESHOLD:
+            warnings.append("Review low-confidence text against the scan.")
+        if candidate_info.get('document_type') == 'Passport' and not mrz_data.get('has_mrz'):
+            warnings.append("No complete passport MRZ was read. Inspect the lower lines manually.")
+        if not ocr_data['extracted_fields'].get('document_number') and not mrz_data.get('fields', {}).get('mrz_doc_number'):
+            warnings.append("Document number could not be read independently. Check the document manually.")
+        validation_checks.append({
+            'check_name': 'Neural text recognition',
+            'category': 'Evidence source',
+            'status': 'WARN' if warnings else 'INFO',
+            'score_impact': 0,
+            'message': ' '.join([summary, *warnings])
+        })
     elif ocr_data.get('ocr_mode') == 'TESSERACT_LIVE':
         confidence = ocr_data.get('confidence', 0)
         if confidence < Config.OCR_CONFIDENCE_THRESHOLD or not ocr_data.get('extracted_fields'):
@@ -84,7 +104,11 @@ def validate_document_data(candidate_info, ocr_data, mrz_data):
     expected_reqs = required_map.get(doc_type, ['full_name', 'document_number'])
     missing_reqs = []
     for req in expected_reqs:
-        val = candidate_info.get(req) or ocr_fields.get(req) or mrz_fields.get(f'mrz_{req}')
+        key = {'full_name': 'mrz_name', 'document_number': 'mrz_doc_number',
+               'expiry_date': 'mrz_expiry'}.get(req, f'mrz_{req}')
+        val = ocr_fields.get(req) or mrz_fields.get(key)
+        if ocr_data.get('ocr_mode') != 'PP-OCRv6':
+            val = val or candidate_info.get(req)
         if not val:
             missing_reqs.append(req.replace('_', ' ').title())
 
@@ -108,8 +132,19 @@ def validate_document_data(candidate_info, ocr_data, mrz_data):
     # =========================================================================
     # 2. DATE VALIDATIONS
     # =========================================================================
-    # A. Date of Birth
-    dob_val = form_dob or ocr_fields.get('dob') or mrz_fields.get('mrz_dob')
+    # Reviewer entries must never conceal a conflicting printed date.
+    def date_to_check(key, mrz_key, entered, label):
+        values = [v for v in (ocr_fields.get(key), mrz_fields.get(mrz_key), entered) if v]
+        dates = [parse_flexible_date(v) for v in values]
+        if len(values) > 1 and (None in dates or len(set(dates)) > 1):
+            validation_checks.append({
+                'check_name': label + ' comparison', 'category': 'Consistency Validation',
+                'status': 'WARN', 'score_impact': 0,
+                'message': f'{label} differs between sources or is unreadable. Check the original.'
+            })
+        return values[0] if values else None
+
+    dob_val = date_to_check('dob', 'mrz_dob', form_dob, 'Date of birth')
     if dob_val:
         dob_dt = parse_flexible_date(dob_val)
         if dob_dt:
@@ -128,7 +163,7 @@ def validate_document_data(candidate_info, ocr_data, mrz_data):
                     'category': 'Date Validation',
                     'status': 'PASS',
                     'score_impact': 0,
-                    'message': f"Date of birth verified ({dob_val}, approx {age_years} years old)."
+                    'message': f"Date of birth is not in the future ({dob_val}, approx {age_years} years old)."
                 })
         else:
             validation_checks.append({
@@ -140,11 +175,11 @@ def validate_document_data(candidate_info, ocr_data, mrz_data):
             })
 
     # B. Expiry Date
-    exp_val = form_exp or ocr_fields.get('expiry_date') or mrz_fields.get('mrz_expiry')
+    exp_val = date_to_check('expiry_date', 'mrz_expiry', form_exp, 'Expiry date')
     if exp_val:
         exp_dt = parse_flexible_date(exp_val)
         if exp_dt:
-            if exp_dt < now:
+            if exp_dt.date() < now.date():
                 days_expired = (now - exp_dt).days
                 validation_checks.append({
                     'check_name': 'Document Expiry Status',
@@ -240,9 +275,9 @@ def validate_document_data(candidate_info, ocr_data, mrz_data):
     # C. Name Consistency
     mrz_name = mrz_fields.get('mrz_name')
     if form_name and mrz_name:
-        form_tokens = set(clean_token(t) for t in form_name.split() if len(t) > 1)
-        mrz_tokens = set(clean_token(t) for t in mrz_name.split() if len(t) > 1)
-        if form_tokens.intersection(mrz_tokens):
+        form_tokens = {clean_token(t) for t in form_name.split() if clean_token(t)}
+        mrz_tokens = {clean_token(t) for t in mrz_name.split() if clean_token(t)}
+        if form_tokens and form_tokens == mrz_tokens:
             validation_checks.append({
                 'check_name': 'Form vs MRZ Name Consistency',
                 'category': 'Consistency Validation',
@@ -267,7 +302,7 @@ def validate_document_data(candidate_info, ocr_data, mrz_data):
                 'category': 'Consistency Validation',
                 'status': 'PASS',
                 'score_impact': 0,
-                'message': 'All ICAO 9303 MRZ check digits verified successfully.'
+                'message': 'The MRZ check digits tested by this parser matched.'
             })
         else:
             validation_checks.append({
@@ -275,7 +310,7 @@ def validate_document_data(candidate_info, ocr_data, mrz_data):
                 'category': 'Consistency Validation',
                 'status': 'WARN',
                 'score_impact': Config.RISK_WEIGHT_MRZ_CHECKSUM_FAIL,
-                'message': 'MRZ check digit mismatch detected. (Screening indicator; does not by itself prove fraud).'
+                'message': 'MRZ check digit mismatch or unreadable field. Review the scan before drawing conclusions.'
             })
 
     return validation_checks

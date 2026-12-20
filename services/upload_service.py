@@ -4,11 +4,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 
+from flask import current_app
 from PIL import Image
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from config import Config
+from services.neural_ocr import read_scan
 from services.ocr_service import OcrError, extract_text_and_fields
 
 
@@ -48,7 +50,7 @@ def _save_scan(upload, path):
 def prepare_upload(document, candidate, face=None):
     """Finish extraction before creating records. Clean up rejected files."""
     if not document or not document.filename:
-        raise OcrError("Choose a document file or run a demo scenario.", 400)
+        raise OcrError("Choose a document file to begin screening.", 400)
     suffix = Path(document.filename).suffix.lower()
     if suffix.lstrip('.') not in Config.ALLOWED_EXTENSIONS:
         raise OcrError("Choose a JPG, PNG or scanned PDF document.", 400)
@@ -67,7 +69,10 @@ def prepare_upload(document, candidate, face=None):
         _save_scan(document, path)
         if face_path:
             _save_scan(face, face_path)
-        ocr = extract_text_and_fields(str(path), candidate['document_type'], candidate)
+        if current_app.config['DEMO_MODE']:
+            ocr = extract_text_and_fields(str(path), candidate['document_type'], candidate)
+        else:
+            ocr = read_scan(path, candidate['document_type'])
         return UploadedScan(path, ocr, face_path)
     except Exception:
         path.unlink(missing_ok=True)

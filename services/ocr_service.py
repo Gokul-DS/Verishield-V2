@@ -143,9 +143,9 @@ def parse_document_fields(text, doc_type, candidate_meta=None):
     # 1. Document Number
     # Passports: [A-Z][0-9]{7,9} or alphanumeric patterns
     passport_num = re.search(r'\b([A-Z]{1,2}[0-9]{6,9})\b', full_text, re.IGNORECASE)
-    visa_num = re.search(r'\b(V[A-Z0-9]{7,10}|VISA[0-9]{6,8})\b', full_text, re.IGNORECASE)
+    visa_num = re.search(r'\b(V(?=[A-Z0-9]*\d)[A-Z0-9]{7,10}|VISA[0-9]{6,8})\b', full_text, re.IGNORECASE)
     dl_num = re.search(r'\b([A-Z]{2}[-\s]?[0-9]{2,4}[-\s]?[0-9]{7,11}|DL[-\s]?[0-9]{6,12})\b', full_text, re.IGNORECASE)
-    generic_num = re.search(r'(?:NO|NUMBER|NUM|DOC#|ID)[\s.:#]*([A-Z0-9-]{5,15})', full_text, re.IGNORECASE)
+    generic_num = re.search(r'\b(?:NO|NUMBER|NUM|DOC|ID)[\s.:#]+(?=[A-Z0-9-]*\d)([A-Z0-9-]{5,15})\b', full_text, re.IGNORECASE)
 
     if "PASSPORT" in doc_type.upper() and passport_num:
         fields['document_number'] = passport_num.group(1).upper()
@@ -162,7 +162,7 @@ def parse_document_fields(text, doc_type, candidate_meta=None):
             fields['document_number'] = doc_num_hint.upper()
 
     # 2. Name Extraction
-    name_match = re.search(r'(?:NAME|GIVEN NAMES?|HOLDER|FULL NAME)[\s.:]*([A-Z\s]{3,40})', full_text, re.IGNORECASE)
+    name_match = re.search(r'\b(?:FULL NAME|GIVEN NAMES?|NAME|HOLDER)\b[\s.:]+([A-Z][A-Z .’-]{2,60})', text, re.IGNORECASE)
     if name_match:
         cand = name_match.group(1).strip()
         # filter out labels
@@ -183,13 +183,9 @@ def parse_document_fields(text, doc_type, candidate_meta=None):
 
         if dob_match:
             fields['dob'] = dob_match.group(1)
-        elif len(date_patterns) >= 1:
-            fields['dob'] = date_patterns[0]
 
         if exp_match:
             fields['expiry_date'] = exp_match.group(1)
-        elif len(date_patterns) >= 2:
-            fields['expiry_date'] = date_patterns[1]
 
     # 4. Gender
     gender_match = re.search(r'\b(SEX|GENDER)[\s.:]*([MF]|MALE|FEMALE)\b', full_text, re.IGNORECASE)
@@ -198,7 +194,7 @@ def parse_document_fields(text, doc_type, candidate_meta=None):
         fields['gender'] = 'MALE' if g in ['M', 'MALE'] else 'FEMALE'
 
     # 5. Nationality
-    nat_match = re.search(r'(?:NATIONALITY|CITIZENSHIP|COUNTRY)[\s.:]*([A-Z]{3,25})', full_text, re.IGNORECASE)
+    nat_match = re.search(r'\b(?:NATIONALITY|CITIZENSHIP)\b[\s.:]+([A-Z]{3,25})', full_text, re.IGNORECASE)
     if nat_match:
         fields['nationality'] = nat_match.group(1).upper()
 

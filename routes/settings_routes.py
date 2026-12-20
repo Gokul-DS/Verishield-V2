@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, flash, redirect, url_for, session
+from flask import abort, current_app, Blueprint, render_template, request, flash, redirect, url_for, session
 from database import db, get_db_diagnostics
 from models.user import User
 from models.watchlist_record import WatchlistRecord
@@ -28,8 +28,8 @@ def index():
 
             if not user.check_password(curr_pw):
                 flash('Current password is incorrect.', 'danger')
-            elif len(new_pw) < 6:
-                flash('New password must be at least 6 characters.', 'danger')
+            elif len(new_pw) < 12:
+                flash('New password must be at least 12 characters.', 'danger')
             elif new_pw != confirm_pw:
                 flash('New passwords do not match.', 'danger')
             else:
@@ -40,6 +40,8 @@ def index():
 
         # 2. Add Watchlist Record
         elif form_type == 'add_watchlist':
+            if not current_app.config['DEMO_MODE']:
+                abort(404)
             doc_num = request.form.get('document_number', '').strip()
             entity_name = request.form.get('entity_name', '').strip()
             reason = request.form.get('reason', '').strip()
@@ -54,7 +56,9 @@ def index():
                 flash('Document Number, Entity Name, and Reason are required for watchlist entries.', 'danger')
 
     db_diagnostics = get_db_diagnostics()
-    ocr_status = "Available (Tesseract Engine)" if is_ocr_available() else "Demo Mode Enabled (Simulated OCR Engine)"
+    ocr_status = current_app.config['OCR_ENGINE']
+    if current_app.config['DEMO_MODE'] and not is_ocr_available():
+        ocr_status = 'Demo scenarios only (Tesseract unavailable)'
     watchlist_records = WatchlistRecord.query.order_by(WatchlistRecord.id.desc()).all()
 
     return render_template(
@@ -71,6 +75,8 @@ def index():
 @login_required
 def delete_watchlist(record_id):
     """Deletes an entry from the demo watchlist."""
+    if not current_app.config['DEMO_MODE']:
+        abort(404)
     rec = WatchlistRecord.query.get(record_id)
     doc_num = rec.document_number if rec else 'Unknown'
     if delete_watchlist_record(record_id):

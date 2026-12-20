@@ -52,8 +52,8 @@
                 </div>
             </div>
             <div style="padding: 10px 16px; background-color: #f8fafc; border-top: 1px solid var(--border-color); font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between;">
-                <span><b>Controls:</b> Click and drag to pan &bull; Scroll wheel to zoom &bull; Click 'Overlays' to inspect detected face box</span>
-                <span>Original image preserved unaltered</span>
+                <span><b>Controls:</b> Click and drag to pan &bull; Scroll wheel to zoom &bull; Click 'Overlays' to highlight text and portrait regions</span>
+                <span>Screened image</span>
             </div>
         </div>
 
@@ -68,8 +68,21 @@
             </div>
 
             {% for check in validations if check.category == 'Evidence source' %}
-                <p role="status" class="alert alert-warning">{{ check.message }}</p>
+                <p role="status" class="alert {{ "alert-warning" if check.status == "WARN" else "alert-info" }}">{{ check.message }}</p>
             {% endfor %}
+            {% if regions %}
+            <details style="margin:12px 0">
+                <summary style="cursor:pointer">Review {{ regions|length }} text regions and recognition confidence</summary>
+                <p>Compare each reading with the scan above. Confidence measures text recognition only.</p>
+                <ol style="max-height:240px;overflow:auto;padding-left:28px">
+                {% for region in regions %}
+                    <li style="overflow-wrap:anywhere;padding:4px">
+                        <b>{{ region.confidence }}%</b> · {{ region.text }}
+                    </li>
+                {% endfor %}
+                </ol>
+            </details>
+            {% endif %}
             <div class="table-responsive">
                 <table class="table">
                     <thead>
@@ -95,7 +108,7 @@
                                 <td>
                                     {% if ed.source in ['SYNTHETIC_FALLBACK', 'HEURISTIC_PARSER', 'DEMO_MRZ'] %}
                                         Demo data
-                                    {% elif ed.source == 'TESSERACT_LIVE' and ed.confidence %}
+                                    {% elif ed.source in ['TESSERACT_LIVE', 'PP-OCRv6'] %}
                                         {{ ed.confidence }}%
                                     {% else %}
                                         —
@@ -212,10 +225,11 @@
             <div class="card-header">
                 <div class="card-title">
                     <span>👤</span>
-                    <span>Module 4 — Face Detection & Similarity Indicator</span>
+                    <span>Module 4 — Face Detection & Review</span>
                 </div>
             </div>
 
+{% if demo_mode %}
             <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px; align-items: center;">
                 <div style="text-align: center; padding: 16px; background-color: #f8fafc; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
                     <div style="font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">SIMILARITY INDICATOR</div>
@@ -238,6 +252,13 @@
                     </p>
                 </div>
             </div>
+{% else %}
+            <p>{{ face.message if face else 'No portrait analysis available.' }}</p>
+            {% if document.presented_face_filename %}
+                <img style="max-width:100%;max-height:300px" alt="Photo supplied for manual comparison"
+                     src="{{ url_for('screening.serve_upload', filename=document.presented_face_filename) }}">
+            {% endif %}
+{% endif %}
         </div>
     </div>
 
@@ -245,6 +266,11 @@
     <div>
         <!-- Preliminary Risk Score Card -->
         <div class="card risk-gauge-card">
+            {% if screening.reported_score is none %}
+            <div class="metric-label">PRELIMINARY ASSESSMENT</div>
+            <h2 style="margin:16px 0;color:#92400e">Unrated</h2>
+            <p style="font-size:14px;line-height:1.6">{{ screening.recommendation }}</p>
+            {% else %}
             <div class="metric-label" style="text-align: center;">PRELIMINARY RISK SCORE</div>
             
             <div class="risk-circle {{ screening.risk_level|lower }}">
@@ -265,6 +291,7 @@
             <div style="font-size: 10px; color: var(--text-muted); border-top: 1px solid var(--border-subtle); padding-top: 10px;">
                 Capped between 0–100 &bull; Low (&lt;30), Med (30–59), High (60+)
             </div>
+            {% endif %}
         </div>
 
         <!-- Human Reviewer Action Form -->
@@ -303,11 +330,12 @@
             <div class="card-header">
                 <div class="card-title">
                     <span>🛡️</span>
-                    <span>System Integrity & Watchlist</span>
+                    <span>Record checks</span>
                 </div>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 12px; font-size: 12px;">
+{% if demo_mode %}
                 <div style="padding: 10px 12px; border-radius: var(--radius-sm); background-color: {% if screening.is_watchlist_match %}#fef2f2; border: 1px solid #fecaca;{% else %}#f8fafc; border: 1px solid var(--border-color);{% endif %}">
                     <div style="font-weight: 600; color: {% if screening.is_watchlist_match %}#dc2626{% else %}var(--text-main){% endif %}; margin-bottom: 2px;">
                         {% if screening.is_watchlist_match %}⚠ DEMO WATCHLIST MATCH{% else %}✓ Demo Watchlist Check{% endif %}
@@ -321,6 +349,7 @@
                     </div>
                 </div>
 
+{% else %}<p>Watchlist check unavailable. No external database queried.</p>{% endif %}
                 <div style="padding: 10px 12px; border-radius: var(--radius-sm); background-color: {% if screening.is_duplicate %}#fffbeb; border: 1px solid #fde68a;{% else %}#f8fafc; border: 1px solid var(--border-color);{% endif %}">
                     <div style="font-weight: 600; color: {% if screening.is_duplicate %}#d97706{% else %}var(--text-main){% endif %}; margin-bottom: 2px;">
                         {% if screening.is_duplicate %}⚠ Duplicate Record Indicator{% else %}✓ Duplicate Screen Passed{% endif %}
@@ -352,7 +381,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     // Initialize Document Viewer
     const faceCoords = {% if face and face.document_face_coords %}[{{ face.document_face_coords }}]{% else %}null{% endif %};
-    new DocumentViewer('document-viewer', '{{ url_for("screening.serve_upload", filename=document.stored_filename) }}', faceCoords);
+    new DocumentViewer('document-viewer', '{{ url_for("screening.serve_upload", filename=document.stored_filename) }}', faceCoords, {{ regions|map(attribute='box')|list|tojson }});
 });
 </script>
 {% endblock %}

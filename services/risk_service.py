@@ -93,7 +93,26 @@ def calculate_screening_risk(validation_results, forensic_results, face_result, 
         risk_level = 'HIGH'
         recommendation = "High preliminary risk profile. Refer to authorized officer for comprehensive manual verification."
 
+    needs_review = any(
+        v.get('category') == 'Evidence source' and v.get('status') == 'WARN'
+        for v in validation_results
+    )
+    live = any(v.get('check_name') == 'Neural text recognition' for v in validation_results)
+    if live and any(v.get('status') in ('WARN', 'FAIL') for v in validation_results):
+        needs_review = True
+    # Keep rule points internally for audit, but withhold the assessment when
+    # the scan itself cannot support it (even if the form has every field).
+    if live and any(v.get('status') == 'WARN' and v.get('category') in
+                    ('Evidence source', 'Required Fields') for v in validation_results):
+        risk_level = 'UNRATED'
+        recommendation = "The scan lacks sufficient reliable evidence. Inspect the original or upload a clearer scan."
+    elif needs_review:
+        recommendation = "Incomplete or inconsistent document evidence. Verify the original document manually. " + (
+            recommendation if risk_level == 'HIGH' else "The score covers only the available indicators."
+        )
+
     return {
+        'review_status': 'Requires Manual Verification' if needs_review else 'Pending Review',
         'risk_score': final_score,
         'risk_level': risk_level,
         'recommendation': recommendation,

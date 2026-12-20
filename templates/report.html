@@ -55,8 +55,8 @@
         </div>
 
         <!-- Risk Score Banner -->
-        <div class="risk-banner {% if screening.risk_level == 'LOW' %}risk-low{% elif screening.risk_level == 'MEDIUM' %}risk-med{% else %}risk-high{% endif %}">
-            <div style="font-size: 16px; font-weight: 800;">PRELIMINARY RISK SCORE: {{ screening.risk_score }} / 100 ({{ screening.risk_level }} RISK)</div>
+        <div class="risk-banner {% if screening.risk_level == 'LOW' %}risk-low{% elif screening.risk_level in ['MEDIUM', 'UNRATED'] %}risk-med{% else %}risk-high{% endif %}">
+            <div style="font-size: 16px; font-weight: 800;">{% if screening.reported_score is none %}UNRATED · Manual verification required{% else %}PRELIMINARY RISK SCORE: {{ screening.risk_score }} / 100 ({{ screening.risk_level }} RISK){% endif %}</div>
             <div style="font-size: 12px; margin-top: 4px;">{{ screening.recommendation }}</div>
         </div>
 

@@ -1,4 +1,5 @@
 import os
+import secrets
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -10,15 +11,19 @@ class Config:
     """VeriShield Global Configuration Class"""
     APP_NAME = os.environ.get('APP_NAME', 'VeriShield')
     APP_TAGLINE = os.environ.get('APP_TAGLINE', 'Screen smarter. Verify with confidence.')
-    VERSION = '2.0.0-hackathon-prod'
+    VERSION = '2.1.0-local'
 
     BASE_DIR = BASE_DIR
-    UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
-    PROCESSED_FOLDER = os.path.join(BASE_DIR, 'processed')
-    REPORTS_FOLDER = os.path.join(BASE_DIR, 'reports')
+    DEMO_MODE = os.environ.get('DEMO_MODE', 'false').lower() in ('true', '1', 't')
+    LIVE_ROOT = Path(os.environ.get('VERISHIELD_DATA_DIR', Path.home() / '.verishield')).resolve()
+    DATA_ROOT = BASE_DIR if DEMO_MODE else LIVE_ROOT
+    OCR_ENGINE = 'Tesseract' if DEMO_MODE else 'PP-OCRv6 (ONNX CPU)'
+    UPLOAD_FOLDER = os.path.join(DATA_ROOT, 'uploads')
+    PROCESSED_FOLDER = os.path.join(DATA_ROOT, 'processed')
+    REPORTS_FOLDER = os.path.join(DATA_ROOT, 'reports')
     DEMO_DATA_FOLDER = os.path.join(BASE_DIR, 'demo_data')
 
-    SECRET_KEY = os.environ.get('SECRET_KEY', 'verishield-secure-hackathon-key-prod-2026')
+    SECRET_KEY = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
     WTF_CSRF_ENABLED = False
     MAX_CONTENT_LENGTH = int(os.environ.get('MAX_UPLOAD_SIZE', 10 * 1024 * 1024))
     ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}
@@ -29,7 +34,11 @@ class Config:
 
     DOCUMENT_RETENTION_DAYS = int(os.environ.get('DOCUMENT_RETENTION_DAYS', 30))
 
-    DATABASE_URL = os.environ.get('DATABASE_URL', f"sqlite:///{os.path.join(BASE_DIR, 'verishield.db')}")
+    if DEMO_MODE:
+        DATABASE_URL = os.environ.get('DATABASE_URL', f"sqlite:///{BASE_DIR / 'verishield.db'}")
+    else:
+        # Never reuse a checkout's seeded demo database for real scans.
+        DATABASE_URL = os.environ.get('LIVE_DATABASE_URL', f"sqlite:///{LIVE_ROOT / 'live.db'}")
     SQLALCHEMY_DATABASE_URI = DATABASE_URL
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {
@@ -38,7 +47,7 @@ class Config:
     } if 'sqlite' not in DATABASE_URL.lower() else {}
 
     TESSERACT_PATH = os.environ.get('TESSERACT_PATH', r'C:\Program Files\Tesseract-OCR\tesseract.exe')
-    OCR_CONFIDENCE_THRESHOLD = float(os.environ.get('OCR_CONFIDENCE_THRESHOLD', 40.0))
+    OCR_CONFIDENCE_THRESHOLD = float(os.environ.get('OCR_CONFIDENCE_THRESHOLD', 40.0 if DEMO_MODE else 75.0))
 
     # Configurable Risk Weights
     RISK_WEIGHT_EXPIRED_DOC = int(os.environ.get('RISK_WEIGHT_EXPIRED_DOC', 25))
@@ -55,11 +64,10 @@ class Config:
     RISK_THRESHOLD_LOW = int(os.environ.get('RISK_THRESHOLD_LOW', 30))
     RISK_THRESHOLD_MEDIUM = int(os.environ.get('RISK_THRESHOLD_MEDIUM', 60))
 
-    DEMO_MODE = os.environ.get('DEMO_MODE', 'True').lower() in ('true', '1', 't')
     DEFAULT_ADMIN_USER = os.environ.get('DEFAULT_ADMIN_USER', 'admin')
     DEFAULT_ADMIN_EMAIL = os.environ.get('DEFAULT_ADMIN_EMAIL', 'admin@verishield.local')
-    DEFAULT_ADMIN_PASSWORD = os.environ.get('DEFAULT_ADMIN_PASSWORD', 'admin123')
+    DEFAULT_ADMIN_PASSWORD = 'admin123' if DEMO_MODE else os.environ.get('LIVE_ADMIN_PASSWORD')
 
 
-for p in [Config.UPLOAD_FOLDER, Config.PROCESSED_FOLDER, Config.REPORTS_FOLDER, Config.DEMO_DATA_FOLDER]:
+for p in [Config.UPLOAD_FOLDER, Config.PROCESSED_FOLDER, Config.REPORTS_FOLDER]:
     os.makedirs(p, exist_ok=True)

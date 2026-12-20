@@ -43,6 +43,10 @@ class Screening(db.Model):
     face_results = db.relationship('FaceResult', backref='screening', lazy=True, cascade="all, delete-orphan")
     audit_logs = db.relationship('AuditLog', backref='screening', lazy=True)
 
+    @property
+    def reported_score(self):
+        return None if self.risk_level == 'UNRATED' else self.risk_score
+
     def to_dict(self):
         return {
             'id': self.id,
@@ -50,7 +54,7 @@ class Screening(db.Model):
             'full_name': self.full_name,
             'document_type': self.document_type,
             'document_number': self.document_number,
-            'risk_score': self.risk_score,
+            'risk_score': self.reported_score,
             'risk_level': self.risk_level,
             'status': self.status,
             'recommendation': self.recommendation,
