@@ -1,81 +1,34 @@
 {% extends "base.html" %}
-
-{% block title %}Sign In — VeriShield Document Screening System{% endblock %}
-
+{% block title %}Secure Sign In — VeriShield{% endblock %}
 {% block content %}
-<div style="max-width: 960px; margin: 40px auto;">
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; background-color: var(--card-bg); border-radius: var(--radius-lg); border: 1px solid var(--border-color); box-shadow: var(--shadow-md); overflow: hidden;">
-        
-        <!-- Left Hero Column -->
-        <div style="background-color: var(--sidebar-bg); color: #ffffff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
-                    <span style="font-size: 32px;">🛡️</span>
-                    <div>
-                        <h1 style="font-size: 24px; font-weight: 700; color: #ffffff; letter-spacing: 0.5px;">{{ app_name }}</h1>
-                        <p style="font-size: 12px; color: #94a3b8;">{{ app_tagline }}</p>
-                    </div>
-                </div>
-
-                <p style="color: #cbd5e1; font-size: 13px; line-height: 1.6; margin-bottom: 32px;">
-                    An intelligent preliminary screening platform engineered for border checkpoints and verification desks to highlight tampering indicators, OCR inconsistencies, and identity risk factors.
-                </p>
-
-                <div style="display: flex; flex-direction: column; gap: 14px;">
-                    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #e2e8f0;">
-                        <span style="color: #38bdf8;">✓</span> <span>Automated OCR & ICAO 9303 MRZ Engine</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #e2e8f0;">
-                        <span style="color: #38bdf8;">✓</span> <span>Multi-Check Image Forensics & ELA Compression</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #e2e8f0;">
-                        <span style="color: #38bdf8;">✓</span> <span>Document & Presented Face Similarity Metric</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #e2e8f0;">
-                        <span style="color: #38bdf8;">✓</span> <span>Transparent Rule-Based Preliminary Risk Score</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #e2e8f0;">
-                        <span style="color: #38bdf8;">✓</span> <span>Tamper-Evident Audit Trail & PDF Reports</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Mandatory Disclaimer -->
-            <div style="margin-top: 36px; padding: 14px; background-color: rgba(255, 255, 255, 0.05); border-radius: var(--radius-sm); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 11px; color: #94a3b8;">
-                <b style="color: #f1f5f9;">Preliminary Screening Notice:</b> Official identity verification remains the strict responsibility of authorized human personnel.
-            </div>
+<div class="login-shell">
+  <section class="login-card" aria-label="VeriShield secure sign in">
+    <div class="login-visual">
+      <div class="login-brand"><span class="login-brand-mark">🛡</span><span><strong>VeriShield</strong><small>Screening intelligence platform</small></span></div>
+      <div class="login-visual-copy">
+        <span class="eyebrow">Trust, backed by evidence</span>
+        <h1>Make every document review more informed.</h1>
+        <p>One workspace for document intake, structured checks and explainable screening signals — built to support trained human reviewers.</p>
+        <div class="login-feature-list">
+          <div class="login-feature"><span class="login-check">✓</span> OCR &amp; MRZ extraction</div>
+          <div class="login-feature"><span class="login-check">✓</span> Image quality signals</div>
+          <div class="login-feature"><span class="login-check">✓</span> Consistency checks</div>
+          <div class="login-feature"><span class="login-check">✓</span> Review-ready reports</div>
         </div>
-
-        <!-- Right Sign In Form -->
-        <div style="padding: 48px; display: flex; flex-direction: column; justify-content: center;">
-            <div style="margin-bottom: 28px;">
-                <h2 style="font-size: 20px; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">Authorized Screener Access</h2>
-                <p style="font-size: 13px; color: var(--text-muted);">Sign in to access document intake and forensic screening tools.</p>
-            </div>
-
-            <form action="{{ url_for('auth.login') }}" method="POST">
-                <div class="form-group">
-                    <label class="form-label" for="username">Username or Email</label>
-                    <input type="text" id="username" name="username" class="form-control" placeholder="admin or email" required autofocus value="admin">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="password">Password</label>
-                    <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required value="admin123">
-                </div>
-
-                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 12px;">
-                    <span>Sign In to VeriShield</span> <span>→</span>
-                </button>
-            </form>
-
-            <!-- Demo Credentials Helper Pill -->
-            <div style="margin-top: 28px; padding: 12px 16px; background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 12px; color: var(--text-muted); text-align: center;">
-                <b>Demo Evaluator Account:</b><br/>
-                Username: <code style="color: var(--primary-color);">admin</code> &bull; Password: <code style="color: var(--primary-color);">admin123</code>
-            </div>
-        </div>
-
+      </div>
+      <div class="login-notice"><strong style="color:#e5f2ff">Human-led decisions.</strong> VeriShield provides preliminary indicators only. It does not authenticate identity or make legal fraud determinations.</div>
     </div>
+    <div class="login-form-panel">
+      <div class="login-kicker">Authorized workspace</div><h2>Welcome back</h2>
+      <p class="login-subtitle">Sign in with your registered account to continue to the screening dashboard.</p>
+      <form action="{{ url_for('auth.login') }}" method="POST" autocomplete="on">
+        <div class="form-group"><label class="form-label" for="username">Username or email</label><input type="text" id="username" name="username" class="form-control" placeholder="Enter your username or email" autocomplete="username" required autofocus></div>
+        <div class="form-group"><label class="form-label" for="password">Password</label><input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required></div>
+        <button type="submit" class="btn btn-primary login-submit">Sign in securely <span aria-hidden="true">→</span></button>
+      </form>
+      {% if demo_mode %}<div class="login-demo"><strong>Demo account</strong><br>Username <code>admin</code> &nbsp;·&nbsp; Password <code>admin123</code></div>{% endif %}
+      <p class="login-footnote">Protected access · Activity may be recorded in the audit trail<br>© {{ current_year }} VeriShield</p>
+    </div>
+  </section>
 </div>
 {% endblock %}
