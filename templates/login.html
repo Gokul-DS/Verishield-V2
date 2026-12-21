@@ -1,34 +1,128 @@
 {% extends "base.html" %}
-{% block title %}Secure Sign In — VeriShield{% endblock %}
+{% block title %}Sign in | VeriShield{% endblock %}
 {% block content %}
-<div class="login-shell">
-  <section class="login-card" aria-label="VeriShield secure sign in">
-    <div class="login-visual">
-      <div class="login-brand"><span class="login-brand-mark">🛡</span><span><strong>VeriShield</strong><small>Screening intelligence platform</small></span></div>
-      <div class="login-visual-copy">
-        <span class="eyebrow">Trust, backed by evidence</span>
-        <h1>Make every document review more informed.</h1>
-        <p>One workspace for document intake, structured checks and explainable screening signals — built to support trained human reviewers.</p>
-        <div class="login-feature-list">
-          <div class="login-feature"><span class="login-check">✓</span> OCR &amp; MRZ extraction</div>
-          <div class="login-feature"><span class="login-check">✓</span> Image quality signals</div>
-          <div class="login-feature"><span class="login-check">✓</span> Consistency checks</div>
-          <div class="login-feature"><span class="login-check">✓</span> Review-ready reports</div>
+<style>
+/* Login-only design: deliberately scoped so the rest of the app is untouched. */
+#vs-login{--red:#c51f32;--red-dark:#941629;--ink:#17191f;--muted:#777d89;--line:#e9e9ed;min-height:calc(100vh - 68px);margin:-34px;display:grid;place-items:center;padding:42px 24px;background:#f7f7f8;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+#vs-login *{box-sizing:border-box}
+#vs-login .vs-frame{width:min(1080px,100%);min-height:650px;display:grid;grid-template-columns:1.04fr .96fr;background:#fff;border:1px solid #ececf0;border-radius:23px;overflow:hidden;box-shadow:0 28px 80px rgba(22,20,25,.12)}
+#vs-login .vs-brand-panel{position:relative;isolation:isolate;overflow:hidden;padding:42px 46px 34px;background:linear-gradient(150deg,#25171b 0%,#3b1720 45%,#8f182c 100%);color:white;display:flex;flex-direction:column;justify-content:space-between}
+#vs-login .vs-brand-panel:before{content:"";position:absolute;z-index:-1;width:490px;height:490px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:-245px;top:85px;box-shadow:0 0 0 45px rgba(255,255,255,.025),0 0 0 95px rgba(255,255,255,.02)}
+#vs-login .vs-brand-panel:after{content:"";position:absolute;z-index:-1;width:210px;height:210px;border-radius:50%;background:rgba(238,53,76,.16);filter:blur(45px);left:-80px;bottom:80px}
+#vs-login .vs-brand{display:flex;align-items:center;gap:13px}
+#vs-login .vs-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#ff6475,#bd1c34);box-shadow:0 8px 24px rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.18)}
+#vs-login .vs-mark svg{width:25px;height:25px}
+#vs-login .vs-brand-name{font-size:19px;font-weight:800;letter-spacing:-.6px}
+#vs-login .vs-brand-caption{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#e5bfc5;margin-top:3px}
+#vs-login .vs-hero{max-width:420px;margin:55px 0 48px}
+#vs-login .vs-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(255,255,255,.2);border-radius:99px;background:rgba(255,255,255,.07);color:#f5cbd1;font-size:9px;font-weight:700;letter-spacing:1.7px;text-transform:uppercase}
+#vs-login .vs-eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:#ff7182;box-shadow:0 0 0 4px rgba(255,113,130,.15)}
+#vs-login .vs-hero h1{font-size:clamp(32px,4vw,47px);line-height:1.09;letter-spacing:-2px;font-weight:750;color:#fff;margin:22px 0 17px}
+#vs-login .vs-hero h1 span{color:#ff8290}
+#vs-login .vs-hero p{font-size:13px;line-height:1.85;color:#dfcbd0;max-width:370px;margin:0}
+#vs-login .vs-feature-list{display:grid;grid-template-columns:1fr 1fr;gap:15px 12px;margin-top:31px}
+#vs-login .vs-feature{display:flex;align-items:center;gap:9px;color:#f4e9eb;font-size:11px}
+#vs-login .vs-feature i{font-style:normal;width:23px;height:23px;display:grid;place-items:center;border-radius:7px;background:rgba(255,255,255,.1);color:#ff9aa5;font-size:12px}
+#vs-login .vs-panel-note{font-size:10px;line-height:1.7;color:#d5b7bd;border-top:1px solid rgba(255,255,255,.15);padding-top:17px}
+#vs-login .vs-form-panel{display:flex;flex-direction:column;justify-content:center;padding:56px clamp(30px,5vw,65px);background:#fff}
+#vs-login .vs-form-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:45px}
+#vs-login .vs-form-top span{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#9a9da5;font-weight:700}
+#vs-login .vs-secure{display:inline-flex;align-items:center;gap:6px;color:#777d89;font-size:10px}
+#vs-login .vs-secure svg{width:14px;height:14px;color:#b51d32}
+#vs-login .vs-welcome-label{color:#bd2639;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+#vs-login .vs-form-panel h2{font-size:32px;line-height:1.15;letter-spacing:-1.2px;margin:0;color:#191a20;font-weight:750}
+#vs-login .vs-subtitle{font-size:12px;line-height:1.7;color:#858995;margin:11px 0 32px}
+#vs-login .vs-field{margin-bottom:20px}
+#vs-login .vs-field label{display:block;font-size:11px;font-weight:700;color:#343640;margin-bottom:9px}
+#vs-login .vs-input-wrap{position:relative}
+#vs-login .vs-input-wrap .vs-input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#9a9da7;pointer-events:none}
+#vs-login .vs-input{display:block;width:100%;height:51px;border:1px solid #e4e4e9;border-radius:10px;padding:0 44px 0 43px;background:#fff;color:#20212a;font-size:12px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+#vs-login .vs-input::placeholder{color:#b1b3bb}
+#vs-login .vs-input:focus{border-color:#c52a3e;box-shadow:0 0 0 4px rgba(197,31,50,.09);background:#fff}
+#vs-login .vs-reveal{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:#8b8e98;cursor:pointer;display:grid;place-items:center}
+#vs-login .vs-reveal:hover{background:#fff1f2;color:#b51d32}
+#vs-login .vs-reveal svg{width:17px;height:17px}
+#vs-login .vs-submit{width:100%;height:52px;border:0;border-radius:10px;margin-top:7px;background:linear-gradient(105deg,#a9182d,#d52c43);color:#fff;font-size:12px;font-weight:750;letter-spacing:.2px;cursor:pointer;box-shadow:0 9px 20px rgba(174,25,48,.2);transition:transform .2s,box-shadow .2s,filter .2s}
+#vs-login .vs-submit:hover{transform:translateY(-2px);box-shadow:0 13px 25px rgba(174,25,48,.26);filter:brightness(1.04)}
+#vs-login .vs-submit:focus-visible,#vs-login .vs-reveal:focus-visible{outline:3px solid rgba(197,31,50,.28);outline-offset:3px}
+#vs-login .vs-submit span{margin-left:8px;font-size:16px;vertical-align:-1px}
+#vs-login .vs-divider{display:flex;align-items:center;gap:12px;color:#b0b2ba;font-size:9px;margin:25px 0 17px}
+#vs-login .vs-divider:before,#vs-login .vs-divider:after{content:"";height:1px;background:#ededf0;flex:1}
+#vs-login .vs-access-note{display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid #f1e5e7;border-radius:10px;background:#fffafb;color:#85818a;font-size:10px;line-height:1.6}
+#vs-login .vs-access-note svg{width:16px;height:16px;flex:0 0 auto;color:#bd2639;margin-top:1px}
+#vs-login .vs-demo{margin-top:14px;padding:12px;border-radius:9px;background:#fff6f7;border:1px solid #f5dce0;color:#7d4650;font-size:10px;text-align:center}
+#vs-login .vs-copyright{margin-top:30px;text-align:center;color:#b0b2ba;font-size:9px;letter-spacing:.2px}
+@media(max-width:800px){#vs-login{margin:-18px -14px;min-height:calc(100vh - 55px);padding:18px 12px}#vs-login .vs-frame{grid-template-columns:1fr;max-width:520px;min-height:0}#vs-login .vs-brand-panel{padding:27px 28px 23px}#vs-login .vs-hero{margin:30px 0 25px}#vs-login .vs-hero h1{font-size:34px}#vs-login .vs-feature-list{margin-top:22px}#vs-login .vs-panel-note{margin-top:27px}#vs-login .vs-form-panel{padding:31px 28px 29px}#vs-login .vs-form-top{margin-bottom:28px}}
+@media(max-width:420px){#vs-login .vs-feature-list{grid-template-columns:1fr 1fr;gap:12px 7px}#vs-login .vs-feature{font-size:10px}#vs-login .vs-form-panel h2{font-size:28px}}
+</style>
+<div id="vs-login">
+  <section class="vs-frame" aria-label="VeriShield sign in">
+    <div class="vs-brand-panel">
+      <div class="vs-brand">
+        <div class="vs-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 20 6v5.6c0 5.1-3.4 8.3-8 9.9-4.6-1.6-8-4.8-8-9.9V6l8-3.2Z" stroke="white" stroke-width="1.7"/><path d="m8.2 12.1 2.5 2.5 5.2-5.3" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><div class="vs-brand-name">VeriShield</div><div class="vs-brand-caption">Identity screening workspace</div></div>
+      </div>
+      <div class="vs-hero">
+        <span class="vs-eyebrow">A clearer view of trust</span>
+        <h1>Confidence starts with <span>careful</span> verification.</h1>
+        <p>A focused workspace for document screening, structured evidence and informed human review.</p>
+        <div class="vs-feature-list">
+          <div class="vs-feature"><i>↗</i> Document intelligence</div>
+          <div class="vs-feature"><i>⌁</i> OCR &amp; MRZ extraction</div>
+          <div class="vs-feature"><i>◈</i> Consistency signals</div>
+          <div class="vs-feature"><i>▤</i> Review-ready reports</div>
         </div>
       </div>
-      <div class="login-notice"><strong style="color:#e5f2ff">Human-led decisions.</strong> VeriShield provides preliminary indicators only. It does not authenticate identity or make legal fraud determinations.</div>
+      <div class="vs-panel-note">VeriShield supports preliminary screening only. Final identity and fraud decisions must always be made by an authorized human reviewer.</div>
     </div>
-    <div class="login-form-panel">
-      <div class="login-kicker">Authorized workspace</div><h2>Welcome back</h2>
-      <p class="login-subtitle">Sign in with your registered account to continue to the screening dashboard.</p>
+    <div class="vs-form-panel">
+      <div class="vs-form-top"><span>Private workspace access</span><div class="vs-secure"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Secure sign in</div></div>
+      <div class="vs-welcome-label">Welcome back</div>
+      <h2>Sign in to<br>VeriShield.</h2>
+      <p class="vs-subtitle">Enter your account details to continue to your screening workspace.</p>
       <form action="{{ url_for('auth.login') }}" method="POST" autocomplete="on">
-        <div class="form-group"><label class="form-label" for="username">Username or email</label><input type="text" id="username" name="username" class="form-control" placeholder="Enter your username or email" autocomplete="username" required autofocus></div>
-        <div class="form-group"><label class="form-label" for="password">Password</label><input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required></div>
-        <button type="submit" class="btn btn-primary login-submit">Sign in securely <span aria-hidden="true">→</span></button>
+        <div class="vs-field">
+          <label for="username">USERNAME OR EMAIL</label>
+          <div class="vs-input-wrap">
+            <svg class="vs-input-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c.6-3.4 2.9-5.1 7-5.1s6.4 1.7 7 5.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <input class="vs-input" type="text" id="username" name="username" placeholder="Enter your username" autocomplete="username" required autofocus>
+          </div>
+        </div>
+        <div class="vs-field">
+          <label for="password">PASSWORD</label>
+          <div class="vs-input-wrap">
+            <svg class="vs-input-icon" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <input class="vs-input" type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+            <button class="vs-reveal" type="button" id="vs-toggle-password" aria-label="Show password" aria-pressed="false">
+              <svg id="vs-eye-icon" viewBox="0 0 24 24" fill="none"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.6"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="vs-submit" type="submit">Continue to workspace <span>→</span></button>
       </form>
-      {% if demo_mode %}<div class="login-demo"><strong>Demo account</strong><br>Username <code>admin</code> &nbsp;·&nbsp; Password <code>admin123</code></div>{% endif %}
-      <p class="login-footnote">Protected access · Activity may be recorded in the audit trail<br>© {{ current_year }} VeriShield</p>
+      {% if demo_mode %}<div class="vs-demo"><strong>Demo access</strong> &nbsp;·&nbsp; Username: admin &nbsp;·&nbsp; Password: admin123</div>{% endif %}
+      <div class="vs-divider">PROTECTED ACCESS</div>
+      <div class="vs-access-note"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5.5c0 5-3.4 8.1-8 9.5-4.6-1.4-8-4.5-8-9.5V6l8-3Z" stroke="currentColor" stroke-width="1.6"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Your session is protected. Access and screening activity may be recorded for audit and security purposes.</span></div>
+      <div class="vs-copyright">© {{ current_year }} VeriShield. Built for responsible document review.</div>
     </div>
   </section>
 </div>
+<script>
+(function(){
+  const toggle=document.getElementById('vs-toggle-password');
+  const field=document.getElementById('password');
+  if(!toggle||!field)return;
+  toggle.addEventListener('click',function(){
+    const showing=field.type==='password';
+    field.type=showing?'text':'password';
+    toggle.setAttribute('aria-label',showing?'Hide password':'Show password');
+    toggle.setAttribute('aria-pressed',String(showing));
+    toggle.innerHTML=showing
+      ? '<svg viewBox="0 0 24 24" fill="none"><path d="m3 3 18 18M10.6 6.2A10.5 10.5 0 0 1 12 6c6.2 0 9.5 6 9.5 6a16 16 0 0 1-3 3.6M6.2 6.3C3.8 8 2.5 12 2.5 12s3.3 6 9.5 6c1.3 0 2.5-.3 3.5-.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.6"/></svg>';
+  });
+})();
+</script>
 {% endblock %}
