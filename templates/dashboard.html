@@ -4,6 +4,7 @@
 {% block page_title %}Operational Screening Dashboard{% endblock %}
 
 {% block content %}
+<div class="page-intro"><div><span class="eyebrow">Live operations overview</span><h1>Good to see you, {{ current_user.username if current_user else 'Officer' }}.</h1><p>Review screening activity, monitor preliminary indicators and continue your document verification workflow.</p></div><a href="{{ url_for('screening.new_screening') }}" class="btn btn-primary btn-lg">＋ New screening</a></div>
 <!-- Quick Metric Cards -->
 <div class="grid-4">
     <div class="metric-card border-blue">
