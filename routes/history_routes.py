@@ -1,11 +1,14 @@
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for, abort
 
+from sqlalchemy.exc import SQLAlchemyError
+
 from database import db
 from services.record_filters import (
     FilterError, inputs, date_range, literal_search, page_of, record_id,
 )
 from models.screening import Screening
 from routes.auth_routes import login_required
+from services import removal
 from services.review_queue import ReviewQueue, options, context
 from services.assignments import Assignment, AssignmentError, change
 
@@ -48,16 +51,44 @@ def index():
     ), 400 if error else 200
 
 
-@history_bp.route("/history/delete/<int:screening_id>", methods=["POST"])
+@history_bp.route("/history/delete/<int:screening_id>", methods=["GET", "POST"])
 @login_required
 def delete_screening(screening_id):
-    """Deletes a screening record and associated files."""
+    """Require a current preview before staging a single removal."""
+    if session.get("role") != "admin":
+        abort(403)
     screening = db.get_or_404(Screening, screening_id)
-    stage_deletion(screening)
+    snapshot = removal.preview(screening)
+    message = None
+    if request.method == "POST":
+        if not removal.matches(request.form.get("preview"), snapshot):
+            message = "This preview expired or the case changed. Check the current details again."
+        elif request.form.get("confirm", "").strip() != f"{screening_id:06d}":
+            message = "The number did not match. Check the case ID before confirming."
+    if request.method == "GET" or message:
+        return render_template(
+            "remove_case.html", record=screening, owner=snapshot["owner"],
+            others=snapshot["others"], token=removal.issue(snapshot), message=message,
+        ), 409 if message else 200
+
     from services.retention import drain
 
-    db.session.commit()
-    if drain():
+    try:
+        stage_deletion(screening)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return render_template(
+            "remove_case.html", record=screening, owner=snapshot["owner"],
+            others=snapshot["others"], token=removal.issue(snapshot),
+            message="The workspace could not save this deletion. Reload before retrying.",
+        ), 503
+    try:
+        pending = drain()
+    except SQLAlchemyError:
+        db.session.rollback()
+        pending = True
+    if pending:
         flash(
             "Record deleted. File cleanup pending. Close locked files and restart VeriShield.",
             "warning",
@@ -71,7 +102,6 @@ def stage_deletion(screening):
     """Stage related rows and cleanup jobs in the caller's transaction."""
     screening_id = screening.id
     from pathlib import Path
-
 
     from models.audit_log import AuditLog
     from services.retention import schedule

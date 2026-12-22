@@ -176,8 +176,19 @@ def exercise(browser, base):
     admin.get_by_role("button", name="Filter", exact=True).click()
     expect(admin.locator("tbody tr")).to_have_count(1)
     expect(admin.locator("tbody")).to_contain_text("#000001")
+    admin.get_by_role("link", name="Delete case 1 after preview").click()
+    expect(admin.locator(".removal")).to_contain_text("Shared with 15 other cases")
+    admin.get_by_text("Cancel", exact=True).click()
+    admin.wait_for_url("**/history")
+    admin.goto(base + "/history/delete/1")
+    admin.fill("#confirm", "000001")
+    admin.get_by_role("button", name="Delete case #000001").click()
+    admin.wait_for_url("**/history")
+    expect(admin.locator(".alert").first).to_contain_text("deleted successfully")
+    admin.goto(base + "/result/2")
+    expect(admin.locator(".viewer-doc-image").first).to_be_attached()
     assert not errors, errors
-    print("PASS two signed-in users, seven widths, pagination, claim, stale tab, decision, release, filtered next and back, admin assignment, workload, history and audit")
+    print("PASS two signed-in users, seven widths, pagination, claim, stale tab, decision, release, filtered next and back, admin assignment, workload, history, audit and removal")
 
 
 def run(scenario=exercise):

@@ -149,3 +149,17 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif}
 .skip-main:focus { transform:none; }
 #main-content { scroll-margin-top:76px; }
 #main-content:focus { outline-offset:-3px; }
+
+.removal { max-width:680px; margin:auto; overflow-wrap:anywhere; }
+.removal h1 { font-size:clamp(22px,4vw,30px); margin-top:20px; }
+.removal dl { margin:18px 0; border-block:1px solid var(--border-color); }
+.removal dl div { display:grid; grid-template-columns:1fr 2fr; gap:12px; padding:12px 0; }
+.removal dl div + div { border-top:1px solid var(--border-color); }
+.removal dt { font-weight:600; }
+.removal dd { margin:0; }
+.removal p { margin:16px 0; line-height:1.55; }
+.removal a:not(.btn) { color:var(--primary-hover); text-decoration:underline; }
+.removal .browse-actions .btn { flex-basis:180px; }
+.remove-link.btn { color:#9f221e; }
+.remove-confirm.btn { color:white; background:#a32721; }
+.remove-confirm.btn:hover { background:#811c18; }

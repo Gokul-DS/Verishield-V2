@@ -110,11 +110,11 @@
                             {% if can("report.download_pdf_report") %}<a href="{{ url_for('report.download_pdf_report', screening_id=s.id) }}" class="btn btn-secondary btn-sm" aria-label="Download PDF report for screening {{ s.id }}" title="Download PDF Report">
                                 PDF
                             </a>{% endif %}
-                            {% if can("history.delete_screening") %}<form action="{{ url_for('history.delete_screening', screening_id=s.id) }}" method="POST" onsubmit="return confirm('Delete screening #{{ s.id }} and its unshared files? The audit log and downloaded PDFs will remain.');" style="display: inline;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-                                <button type="submit" class="btn btn-secondary btn-sm" style="color: #dc2626;" aria-label="Delete screening {{ s.id }}" title="Delete Record">
-                                    🗑️
-                                </button>
-                            </form>{% endif %}
+                            {% if can("history.delete_screening") %}
+                            <a href="{{ url_for('history.delete_screening', screening_id=s.id) }}"
+                               class="btn btn-secondary btn-sm remove-link"
+                               aria-label="Delete case {{ s.id }} after preview">Delete</a>
+                            {% endif %}
                         </div>
                     </td>
                 </tr>

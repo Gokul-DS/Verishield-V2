@@ -6,7 +6,7 @@ from pathlib import Path
 from review_browser import run
 
 PAGES = (
-    "/login", "/dashboard", "/review-queue", "/history", "/audit", "/team",
+    "/login", "/dashboard", "/review-queue", "/history", "/history/delete/1", "/audit", "/team",
     "/result/1", "/report/1", "/report/1?mode=summary", "/settings", "/screening", "/limitations", "/about",
 )
 

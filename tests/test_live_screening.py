@@ -4,6 +4,7 @@ import secrets
 from io import BytesIO
 
 import pytest
+from removal_helpers import remove_case
 from PIL import Image
 
 from app import create_app
@@ -362,7 +363,7 @@ def test_delete_and_retry(live, tmp_path, monkeypatch):
 
     with monkeypatch.context() as m:
         m.setattr(Path, "unlink", locked)
-        assert live.post(f"/history/delete/{sid}").status_code == 302
+        assert remove_case(live, sid).status_code == 302
     assert not Screening.query.count() and not Document.query.count()
     assert AuditLog.query.filter_by(action="Record Deleted").count() == 1
     assert PendingRemoval.query.count() == 1
@@ -408,9 +409,9 @@ def test_last_reference_cleanup(live, tmp_path):
     first, last = [r.id for r in records]
     scan = tmp_path / "shared.png"
     scan.write_bytes(b"synthetic")
-    assert live.post(f"/history/delete/{first}").status_code == 302
+    assert remove_case(live, first).status_code == 302
     assert scan.exists() and Document.query.count() == 1
-    assert live.post(f"/history/delete/{last}").status_code == 302
+    assert remove_case(live, last).status_code == 302
     assert not scan.exists() and not Document.query.count()
 
 

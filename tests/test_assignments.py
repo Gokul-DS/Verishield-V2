@@ -1,5 +1,6 @@
 """Local team tests with synthetic records. No inference or document uploads."""
 import pytest
+from removal_helpers import remove_case
 from sqlalchemy import text
 
 from database import db
@@ -87,7 +88,7 @@ def test_filters_and_deletion(desk):
         assert "#000" + found in page and "#000" + missing not in page
         assert "owner=" + scope in page
     assert "No cases in this view" in desk.get("/review-queue?owner=free&view=aged").text
-    assert desk.post("/history/delete/101").status_code == 302
+    assert remove_case(desk, 101).status_code == 302
     assert db.session.get(Assignment, 101) is None
     assert db.session.get(Screening, 102) is not None
 
@@ -178,7 +179,7 @@ def test_claim_and_delete_final_document(desk):
     from models.document import Document
     for case in (101, 102):
         assert assign(desk, case=case).status_code == 303
-        assert desk.post(f"/history/delete/{case}").status_code == 302
+        assert remove_case(desk, case).status_code == 302
         assert db.session.get(Assignment, case) is None
     assert not Assignment.query.count()
     assert not Document.query.count()

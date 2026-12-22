@@ -67,7 +67,11 @@ Before upgrading, back up the closed profile. First open creates an assignment t
 
 ## Clean up and uninstall
 
-History allows an administrator to delete one case. Team and retention previews reviewed or cleared cases older than 30, 60, 90, 180 or 365 days since upload. The default preview is 90 days. Saving the window alone does not delete data. Check the listed IDs and type DELETE only when ready. A changed preview must be refreshed. Pending cases are excluded. Shared files are retained until the last linked record is removed. Audit entries, previously exported files and backups remain.
+In **History**, administrators can select **Delete** to preview one case. Check the status, owner and shared document count. Select **Cancel** to keep the case. To remove it, type the full displayed number, including leading zeros, and choose **Delete case**. The preview expires after 10 minutes. A changed review, assignment or shared reference count requires a new confirmation. A case can be deleted while assigned, so coordinate with the owner first.
+
+The single-case form now requires a fresh preview token and exact case number as well as the existing session protection. Older scripts that submit a bare deletion request receive a conflict response.
+
+Team and retention previews reviewed or cleared cases older than 30, 60, 90, 180 or 365 days since upload. The default preview is 90 days. Saving the window alone does not delete data. Check the listed IDs and type DELETE only when ready. A changed preview must be refreshed. Pending cases are excluded. Shared files are retained until the last linked record is removed. Audit entries, previously exported files and backups remain.
 
 Check the console for cleanup warnings. A locked temporary file can require manual cleanup after shutdown. Close the program before removing the installation folder and optional shortcut. Vaults in %USERPROFILE%\.verishield-profiles are separate. Preserve a backup. This release has no automatic uninstaller.
 

@@ -75,7 +75,9 @@ with vault.profile(root,name,os.environ['TEST_KEY'],action in ('create','empty')
     if action=='restore':
         assert c.get('/uploads/'+filename).data==sample
         assert c.get('/report/1/download').data.startswith(b'%PDF')
-        assert post('/history/delete/1',{}).status_code==302
+        sys.path.insert(0, str(Path("tests").resolve()))
+        from removal_helpers import preview_data
+        assert post('/history/delete/1',preview_data(c,1)).status_code==302
         assert c.get('/uploads/'+filename).status_code==404
 """
 

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% set number = "%06d"|format(record.id) %}
+{% block title %}Review deletion · Case #{{ number }}{% endblock %}
+{% block page_title %}Review deletion{% endblock %}
+{% block content %}
+<section class="desk removal">
+  <a href="{{ url_for('history.index') }}">← Back to history</a>
+  <h1>Delete case #{{ number }}?</h1>
+  {% if message %}<p class="alert alert-warning" role="alert">{{ message }} Nothing was deleted.</p>{% endif %}
+  <dl>
+    <div><dt>Screening</dt><dd>{{ record.document_type }} · {{ record.created_at|format_dt }} UTC</dd></div>
+    <div><dt>Review status</dt><dd>{{ record.status }}</dd></div>
+    <div><dt>Assigned to</dt><dd>{{ owner or 'Unassigned' }}</dd></div>
+    <div><dt>Source document</dt><dd>
+      {% if others %}
+      Shared with {{ others }} other {{ 'case' if others == 1 else 'cases' }}. The source will remain available.
+      {% else %}
+      Last linked case. The source and its unshared files will be removed.
+      {% endif %}
+    </dd></div>
+  </dl>
+  <p>The screening and its notes will be removed from this workspace. Audit events, downloaded reports and separate backups remain. This action cannot be undone here.</p>
+  <p><a href="{{ url_for('screening.screening_result', screening_id=record.id) }}">Inspect the case before deciding</a></p>
+  <form method="post" action="{{ url_for('history.delete_screening', screening_id=record.id) }}" autocomplete="off">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="preview" value="{{ token }}">
+    <label class="form-label" for="confirm">Type {{ number }} to confirm deletion</label>
+    <input id="confirm" class="form-control" name="confirm" inputmode="numeric" required
+           pattern="{{ number }}" maxlength="{{ number|length }}" aria-describedby="preview-expiry">
+    <p id="preview-expiry" class="note">This preview expires after 10 minutes. A new review or change of ownership also invalidates it.</p>
+    <div class="browse-actions">
+      <a class="btn btn-secondary" href="{{ url_for('history.index') }}">Cancel</a>
+      <button class="btn remove-confirm" type="submit">Delete case #{{ number }}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
