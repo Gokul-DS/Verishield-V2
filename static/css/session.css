@@ -1,0 +1,24 @@
+.session-card {
+  background:white; color:#142f33; padding:26px; width:min(430px,calc(100vw - 36px));
+  border:1px solid #b7ccc9; border-radius:16px; margin:auto; box-sizing:border-box;
+  font:16px/1.5 "Segoe UI",Arial,sans-serif; overflow-wrap:anywhere;
+}
+.session-card h2 { margin:0; font-size:22px; line-height:1.25; }
+.session-card p { margin:14px 0; }
+.session-card::backdrop { background:#102f32ed; }
+.session-actions { display:flex; gap:10px; flex-wrap:wrap; }
+.session-card button, .session-card a {
+  display:inline-block; padding:11px 16px; border-radius:9px; border:1px solid #9ebbb6;
+  background:white; color:#07594d; font:600 15px "Segoe UI",Arial,sans-serif;
+  cursor:pointer; text-decoration:none;
+}
+.session-card button:focus-visible, .session-card a:focus-visible { outline:3px solid #985500; outline-offset:3px; }
+.session-card #idle-continue, .session-card a { background:#07594d; color:white; }
+.session-ended { background:#102f32; display:grid; min-height:100vh; margin:auto; }
+html.session-checking body { visibility:hidden; }
+@media print {
+  .session-card { display:none; }
+  body:has(#idle-warning[open]) > :not(#idle-warning) { display:none; }
+}
+html.session-paused body > :not(#idle-warning) { visibility:hidden; }
+html.session-paused #idle-warning::backdrop { background:#102f32; }

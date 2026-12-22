@@ -1,0 +1,17 @@
+<dialog id="idle-warning" class="session-card" aria-labelledby="idle-heading"
+        data-view="{{ session.view_key }}" data-token="{{ csrf_token() }}"
+        data-state="{{ url_for('auth.session_state') }}"
+        data-continue="{{ url_for('auth.continue_session') }}"
+        data-login="{{ url_for('auth.login') }}">
+    <h2 id="idle-heading">Your session is about to expire</h2>
+    <p id="idle-instructions">Continue to keep working. Unsaved changes will be lost when the session ends.</p>
+    <p id="idle-clock">Time remaining <strong id="idle-time" role="timer"></strong></p>
+    <div class="session-actions">
+        <button type="button" id="idle-continue" autofocus>Continue session</button>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button type="submit">Sign out</button>
+        </form>
+    </div>
+</dialog>
+<script src="{{ url_for('static', filename='js/session.js') }}"></script>

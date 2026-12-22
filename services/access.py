@@ -25,6 +25,8 @@ COMMON = frozenset(
         "history.queue",
         "auth.login",
         "auth.logout",
+        "auth.session_state",
+        "auth.continue_session",
         "info.about",
         "info.limitations",
         "settings.index",

@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ report.title }} {{ report.case }} — VeriShield</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/report.css') }}">
+{% if is_logged_in and not demo_mode %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/session.css') }}">
+    {% endif %}
 </head>
 <body>
   <nav class="tools" aria-label="Report controls">
@@ -66,5 +69,8 @@
     {% endif %}
     <footer>{{ report.notice }}</footer>
   </main>
+{% if is_logged_in and not demo_mode %}
+    {% include "_session.html" %}
+    {% endif %}
 </body>
 </html>

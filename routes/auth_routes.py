@@ -14,7 +14,7 @@ from flask import (
 from models.user import User
 from services.access import authorized_user
 from services.audit_service import log_action
-from services.local_privacy import revoke, sign_in
+from services.local_privacy import remaining_seconds, revoke, sign_in
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -88,3 +88,22 @@ def logout():
     revoke()
     flash("You have been logged out successfully.", "info")
     return redirect(url_for("auth.login"))
+
+
+def _session_response(extend=False):
+    if not session.get("view_key") or current_app.config["DEMO_MODE"]:
+        return {"remaining": 0}, 401
+    if request.headers.get("X-Workspace-View") != session["view_key"]:
+        return {"remaining": 0}, 409
+    seconds = remaining_seconds(extend=extend)
+    return {"remaining": seconds, "warning": min(60, current_app.config["IDLE_SECONDS"] // 2)}, 200 if seconds else 401
+
+
+@auth_bp.get("/session/state")
+def session_state():
+    return _session_response()
+
+
+@auth_bp.post("/session/continue")
+def continue_session():
+    return _session_response(extend=True)

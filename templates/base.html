@@ -6,7 +6,11 @@
     <title>{% block title %}VeriShield — AI Fake Identity & Document Screening System{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block extra_css %}{% endblock %}
-<link rel="stylesheet" href="/static/css/desk.css"></head>
+    <link rel="stylesheet" href="/static/css/desk.css">
+    {% if is_logged_in and not demo_mode %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/session.css') }}">
+    {% endif %}
+</head>
 <body>
     {% if is_logged_in %}<a class="skip-main" href="#main-content">Skip to content</a>{% endif %}
     <div class="app-container">
@@ -113,5 +117,9 @@
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     <script src="{{ url_for('static', filename='js/viewer.js') }}"></script>
     {% block extra_js %}{% endblock %}
-<script src="/static/js/desk.js"></script></body>
+    <script src="/static/js/desk.js"></script>
+    {% if is_logged_in and not demo_mode %}
+    {% include "_session.html" %}
+    {% endif %}
+</body>
 </html>

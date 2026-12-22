@@ -15,6 +15,14 @@ Choose C to create a profile. Enter the name and a vault passphrase of at least 
 
 The browser opens a local address with a different port each time. Use the URL printed in the console. The profile name is the administrator username. Other members sign in with their own credentials after the administrator opens the workspace.
 
+## Session timing
+
+The local workspace expires a browser login after 15 minutes without an authenticated request. Typing notes alone does not contact the server. With JavaScript enabled, a warning appears during the last minute. Choose **Continue session** to renew the login without submitting your notes. To save a decision, use the review form separately.
+
+Background status checks do not renew a login. An expired session or a different login in a shared browser can cause an older tab to clear, including an open report. Unsaved notes are lost on expiry. A temporary connection failure hides the page until the server can verify the session again. Choose **Check connection** when the launcher is available. A paused tab still has the underlying data in memory.
+
+Sign out before handing over the workstation. The monitor checks periodically, and background browser timers may be delayed. It cannot lock the operating system, revoke downloaded files, or close an unlocked desktop profile. Close your tabs and stop the launcher to close the profile.
+
 ## Assign work
 
 In Team and retention, the administrator can add a member, change their role, disable them or restore access. Give the initial password privately. The member should change it in Settings. Changing a role or disabling a member ends their active sessions on the next request. Changing a browser password does not rotate the vault passphrase.

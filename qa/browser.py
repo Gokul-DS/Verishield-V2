@@ -115,7 +115,7 @@ with (
         page.wait_for_url("**/history")
         page.wait_for_load_state("networkidle")
         assert not list(Path(d).rglob("*.png")), list(Path(d).rglob("*.png"))
-        page.locator('form[action="/logout"] button').click()
+        page.locator('#navigation form[action="/logout"] button').click()
         page.wait_for_url("**/login")
         assert page.request.get(base + "/api/history").status == 401
         print("BROWSER PASS")

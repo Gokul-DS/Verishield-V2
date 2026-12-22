@@ -21,6 +21,9 @@ def csrf_token():
 def sign_in(user):
     session.clear()
     session["sid"] = token_urlsafe(32)
+    # The public view marker detects an account change in a different tab.
+    # It is separate from both the server session ID and form token.
+    session["view_key"] = token_urlsafe(16)
     state = current_app.extensions["workstation"]
     with state["lock"]:
         state["sessions"][session["sid"]] = (user.id, monotonic())
@@ -76,7 +79,10 @@ def install(app):
                         abort(
                             403, "This action is unavailable for your workspace role."
                         )
-                    active[sid] = (user.id, now)
+                    # Timers check remaining time without keeping an idle login alive.
+                    # The explicit continue endpoint updates only after CSRF validation.
+                    if request.endpoint not in ("auth.session_state", "auth.continue_session"):
+                        active[sid] = (user.id, now)
             if request.endpoint == "auth.login" and request.method == "POST":
                 attempts = state["failures"]
                 while attempts and now - attempts[0] >= 60:
@@ -121,3 +127,26 @@ def revoke_user(user_id):
         for sid, (owner, _) in list(state["sessions"].items()):
             if owner == user_id:
                 del state["sessions"][sid]
+
+
+def remaining_seconds(*, extend=False):
+    from math import ceil
+
+    if current_app.config["DEMO_MODE"] or "user_id" not in session:
+        return 0
+    state = current_app.extensions["workstation"]
+    sid = session.get("sid")
+    with state["lock"]:
+        record = state["sessions"].get(sid)
+        if not record or record[0] != session["user_id"]:
+            return 0
+        now = monotonic()
+        limit = current_app.config["IDLE_SECONDS"]
+        remaining = limit - (now - record[1])
+        if remaining <= 0:
+            state["sessions"].pop(sid, None)
+            return 0
+        if extend:
+            state["sessions"][sid] = (record[0], now)
+            return limit
+        return ceil(remaining)

@@ -191,7 +191,7 @@ def exercise(browser, base):
     print("PASS two signed-in users, seven widths, pagination, claim, stale tab, decision, release, filtered next and back, admin assignment, workload, history, audit and removal")
 
 
-def run(scenario=exercise):
+def run(scenario=exercise, *, idle_seconds=None):
     with tempfile.TemporaryDirectory() as tmp, vault.profile(
         Path(tmp) / "profiles", "admin", secrets.token_urlsafe(20), True
     ):
@@ -201,6 +201,9 @@ def run(scenario=exercise):
             DEFAULT_ADMIN_USER="admin", VERISHIELD_DATA_DIR=tmp,
         )
         from app import app
+        if idle_seconds is not None:
+            # Test instance only. Never change the application default.
+            app.config["IDLE_SECONDS"] = idle_seconds
         with app.app_context():
             seed()
         logging.getLogger("werkzeug").setLevel(logging.ERROR)
