@@ -10,7 +10,7 @@ Open **Review queue** to find pending cases, manual checks and screenings at lea
 
 Administrators can check open work and [assign cases](USER-GUIDE.md#distribute-work-as-an-administrator) in **Team and retention**. Reviewers can also claim work themselves. **Save and open next** follows the current filters, skips other owners and stops at the end. A claim reserves decision editing and leaves shared evidence visible to everyone with access to the profile.
 
-For synthetic test coverage and limitations, see [Review checks](qa/REVIEW-CHECKS.md).
+For synthetic test coverage and limitations, see [Review checks](qa/REVIEW-CHECKS.md) in the source tree. The optional Windows installer contains runtime files only.
 
 ### Reports and audit
 
@@ -19,7 +19,7 @@ For synthetic test coverage and limitations, see [Review checks](qa/REVIEW-CHECK
 ## Windows quick start
 
 1. Install 64-bit Python 3.12 with the Windows launcher. Extract the whole ZIP to a private writable folder. Do not run from inside the ZIP.
-2. Open Start-VeriShield.bat. The first run downloads packages and the OCR model. Keep the console open. Optionally run Create-Shortcut.bat once after choosing a permanent folder.
+2. Open Start-VeriShield.bat from the folder containing app.py. The first run downloads packages and the OCR model. Keep the console open. Optionally run Create-Shortcut.bat once after choosing a permanent folder.
 3. Choose C for a new profile. Enter a simple name such as review1. Create a vault passphrase and then a separate browser password, each at least 12 characters. Input is hidden. Save both securely. No password recovery is included.
 4. In the automatically opened browser, sign in using the profile name and browser password. If needed, open the local URL printed in the console. It changes each launch.
 5. Choose New screening and upload samples/expired.png. Inspect the expiry reading against the original, save a review, export a PDF, then delete the test record in History. Try samples/blank.png and expect no record.

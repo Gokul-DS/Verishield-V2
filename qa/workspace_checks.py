@@ -6,7 +6,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
     "api", "auth", "assignment_profile", "assignments", "browse", "duplicate",
-    "queue", "queue_matrix", "removal_preview", "report", "report_views",
+    "installer_payload", "queue", "queue_matrix", "removal_preview", "report", "report_views",
     "review_navigation", "risk_engine", "session_warning", "validation", "watchlist",
 )
 LIVE_CASES = (

@@ -17,3 +17,6 @@ instance/
 *.log
 dist/
 build/
+demo_data/
+*.exe
+*.obj
