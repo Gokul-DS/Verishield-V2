@@ -161,10 +161,18 @@ def parse_document_fields(text, doc_type, candidate_meta=None):
         if doc_num_hint and doc_num_hint.upper() in full_text.upper():
             fields['document_number'] = doc_num_hint.upper()
 
+    # Prefer explicit document labels over unrelated reference numbers.
+    numbers = labelled_numbers(full_text)
+    if len(numbers) == 1:
+        fields['document_number'] = numbers.pop()
+    elif numbers:
+        fields.pop('document_number', None)
+
     # 2. Name Extraction
     name_match = re.search(r'\b(?:FULL NAME|GIVEN NAMES?|NAME|HOLDER)\b[\s.:]+([A-Z][A-Z .’-]{2,60})', text, re.IGNORECASE)
     if name_match:
-        cand = name_match.group(1).strip()
+        cand = re.split(r'\s+(?:DATE OF|EXPIRY|DOB|GENDER|NATIONALITY|DOCUMENT|PASSPORT|VALID UNTIL)\b',
+                        name_match.group(1), flags=re.I)[0].strip()
         # filter out labels
         if not re.search(r'\b(PASSPORT|REPUBLIC|GOVERNMENT|IDENTITY|EXPIRY)\b', cand, re.IGNORECASE):
             fields['full_name'] = cand.title()
@@ -174,18 +182,8 @@ def parse_document_fields(text, doc_type, candidate_meta=None):
         if name_hint and name_hint.upper() in full_text.upper():
             fields['full_name'] = name_hint
 
-    # 3. Dates (DOB, Expiry, Issue)
-    date_patterns = re.findall(r'\b(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{4}[/-]\d{1,2}[/-]\d{1,2})\b', full_text)
-    if date_patterns:
-        # Check context for DOB vs Expiry
-        dob_match = re.search(r'(?:DOB|DATE OF BIRTH|BIRTH)[\s.:]*(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{4}[/-]\d{1,2}[/-]\d{1,2})', full_text, re.IGNORECASE)
-        exp_match = re.search(r'(?:EXPIRY|EXPIRATION|VALID TILL|EXPIRES)[\s.:]*(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{4}[/-]\d{1,2}[/-]\d{1,2})', full_text, re.IGNORECASE)
-
-        if dob_match:
-            fields['dob'] = dob_match.group(1)
-
-        if exp_match:
-            fields['expiry_date'] = exp_match.group(1)
+    from services.date_fields import read_dates
+    fields.update(read_dates(full_text)[0])
 
     # 4. Gender
     gender_match = re.search(r'\b(SEX|GENDER)[\s.:]*([MF]|MALE|FEMALE)\b', full_text, re.IGNORECASE)
@@ -269,3 +267,9 @@ def generate_heuristic_ocr_text(file_path, doc_type, candidate_meta):
         )
 
     return text, 0.0
+
+
+def labelled_numbers(full_text):
+    labelled = re.findall(r'\b(?:PASSPORT|DOCUMENT|VISA|ID)\s*(?:NO\.?|NUMBER|NUM|#)\s*[:#-]?\s*([A-Z0-9-]{5,15})\b', full_text, re.I)
+    numbers = {v.upper() for v in labelled if any(c.isdigit() for c in v)}
+    return numbers

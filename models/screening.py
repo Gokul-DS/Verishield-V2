@@ -1,3 +1,4 @@
+from clock_utc import utc_now
 from database import db
 from datetime import datetime
 
@@ -35,7 +36,7 @@ class Screening(db.Model):
     is_duplicate = db.Column(db.Boolean, default=False)
     is_watchlist_match = db.Column(db.Boolean, default=False)
 
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False, index=True)
 
     # Relationships
     validation_results = db.relationship('ValidationResult', backref='screening', lazy=True, cascade="all, delete-orphan")

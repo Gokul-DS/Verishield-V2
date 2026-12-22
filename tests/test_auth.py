@@ -17,6 +17,6 @@ def test_protected_route_redirect(client):
 
 
 def test_logout(auth_client):
-    res = auth_client.get('/logout', follow_redirects=True)
+    res = auth_client.post('/logout', follow_redirects=True)
     assert res.status_code == 200
     assert b"logged out successfully" in res.data

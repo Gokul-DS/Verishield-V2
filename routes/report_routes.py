@@ -1,3 +1,4 @@
+from database import db
 import io
 from flask import Blueprint, render_template, send_file, current_app, session
 from models.screening import Screening
@@ -14,9 +15,9 @@ report_bp = Blueprint('report', __name__)
 @login_required
 def view_report(screening_id):
     """Interactive web preview of the official screening report."""
-    screening = Screening.query.get_or_404(screening_id)
-    document = Document.query.get(screening.document_id)
-    user = User.query.get(session.get('user_id')) if 'user_id' in session else None
+    screening = db.get_or_404(Screening, screening_id)
+    document = db.session.get(Document, screening.document_id)
+    user = db.session.get(User, session.get('user_id')) if 'user_id' in session else None
 
     log_action('Report Viewed', screening_id=screening.id, details=f"Web report viewed for screening #{screening.id}")
 
@@ -32,9 +33,9 @@ def view_report(screening_id):
 @login_required
 def download_pdf_report(screening_id):
     """Generates and streams the ReportLab PDF preliminary screening report."""
-    screening = Screening.query.get_or_404(screening_id)
-    document = Document.query.get(screening.document_id)
-    user = User.query.get(session.get('user_id')) if 'user_id' in session else None
+    screening = db.get_or_404(Screening, screening_id)
+    document = db.session.get(Document, screening.document_id)
+    user = db.session.get(User, session.get('user_id')) if 'user_id' in session else None
 
     report_path, pdf_bytes = generate_pdf_report(screening, document, user)
     log_action('Report Generated', screening_id=screening.id, details=f"Downloaded official PDF report for #{screening.id}")

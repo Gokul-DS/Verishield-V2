@@ -1,3 +1,4 @@
+from clock_utc import utc_now
 from database import db
 from datetime import datetime
 
@@ -13,7 +14,7 @@ class Document(db.Model):
     file_hash = db.Column(db.String(64), nullable=False, index=True)  # SHA-256
     mime_type = db.Column(db.String(100), default='image/png')
     file_size = db.Column(db.Integer, default=0)
-    uploaded_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    uploaded_at = db.Column(db.DateTime, default=utc_now, nullable=False)
 
     # Presented face photo (optional)
     presented_face_filename = db.Column(db.String(255), nullable=True)

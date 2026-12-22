@@ -1,3 +1,4 @@
+from clock_utc import utc_now
 from datetime import datetime
 from flask import current_app
 from flask import Blueprint, request, jsonify, session
@@ -45,11 +46,11 @@ def get_stats():
 @api_bp.route('/screening/<int:screening_id>', methods=['GET'])
 def get_screening(screening_id):
     """Retrieves full screening details in JSON."""
-    screening = Screening.query.get(screening_id)
+    screening = db.session.get(Screening, screening_id)
     if not screening:
         return jsonify({'status': 'error', 'message': 'Screening record not found'}), 404
 
-    document = Document.query.get(screening.document_id)
+    document = db.session.get(Document, screening.document_id)
     validations = [v.to_dict() for v in screening.validation_results]
     forensics = [f.to_dict() for f in screening.forensic_results]
     face = screening.face_results[0].to_dict() if screening.face_results else None
@@ -80,7 +81,7 @@ def get_history():
 @api_bp.route('/review/<int:screening_id>', methods=['POST'])
 def api_review(screening_id):
     """Updates human review status via JSON payload."""
-    screening = Screening.query.get(screening_id)
+    screening = db.session.get(Screening, screening_id)
     if not screening:
         return jsonify({'status': 'error', 'message': 'Screening not found'}), 404
 
@@ -92,7 +93,7 @@ def api_review(screening_id):
     if new_status in valid_statuses:
         screening.status = new_status
         screening.reviewer_notes = notes
-        screening.reviewed_at = datetime.utcnow()
+        screening.reviewed_at = utc_now()
         screening.reviewed_by = session.get('username', 'API Officer')
         db.session.commit()
         log_action('Review Decision Added (API)', screening_id=screening.id, details=f"Status set to {new_status}")

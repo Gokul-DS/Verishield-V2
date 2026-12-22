@@ -29,6 +29,7 @@ def index():
 
     return render_template(
         'dashboard.html',
+        manual=Screening.query.filter_by(status='Requires Manual Verification').count(),
         total=total_screenings,
         low_risk=low_risk,
         med_risk=med_risk,

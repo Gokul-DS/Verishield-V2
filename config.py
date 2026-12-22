@@ -11,7 +11,7 @@ class Config:
     """VeriShield Global Configuration Class"""
     APP_NAME = os.environ.get('APP_NAME', 'VeriShield')
     APP_TAGLINE = os.environ.get('APP_TAGLINE', 'Screen smarter. Verify with confidence.')
-    VERSION = '2.1.0-local'
+    VERSION = '2.6.0-local'
 
     BASE_DIR = BASE_DIR
     DEMO_MODE = os.environ.get('DEMO_MODE', 'false').lower() in ('true', '1', 't')

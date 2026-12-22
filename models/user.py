@@ -1,3 +1,4 @@
+from clock_utc import utc_now
 from database import db
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -12,7 +13,7 @@ class User(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(20), default='screener', nullable=False)  # admin, reviewer, screener
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
 
     # Relationships
     screenings = db.relationship('Screening', backref='screener', lazy=True, foreign_keys='Screening.user_id')

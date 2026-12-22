@@ -273,10 +273,4 @@ def generate_pdf_report(screening, document, user=None):
     pdf_bytes = buffer.getvalue()
     buffer.close()
 
-    # Save to reports folder
-    report_filename = f"report_screening_{screening.id:06d}.pdf"
-    report_path = os.path.join(Config.REPORTS_FOLDER, report_filename)
-    with open(report_path, 'wb') as f:
-        f.write(pdf_bytes)
-
-    return report_path, pdf_bytes
+    return None, pdf_bytes

@@ -1,0 +1,517 @@
+{
+  "as_of": "2026-12-22",
+  "cases": 36,
+  "expiry_exact": 35,
+  "dob_exact": 36,
+  "name_exact": 36,
+  "TP": 18,
+  "FP": 0,
+  "TN": 17,
+  "FN": 0,
+  "unread": 1,
+  "rows": [
+    {
+      "label": "Expiry Date",
+      "variant": "standard",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Jane Lee",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Expiry Date",
+      "variant": "small",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Jane Lee",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Expiry Date",
+      "variant": "faint",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Jane Lee",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Expiry Date",
+      "variant": "tiny",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Jane Lee",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Expiry Date",
+      "variant": "blur",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Jane Lee",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Expiry Date",
+      "variant": "washed",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Jane Lee",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Valid Until",
+      "variant": "standard",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Mira Rao",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Valid Until",
+      "variant": "small",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Mira Rao",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Valid Until",
+      "variant": "faint",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Mira Rao",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Valid Until",
+      "variant": "tiny",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Mira Rao",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Valid Until",
+      "variant": "blur",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Mira Rao",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Valid Until",
+      "variant": "washed",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Mira Rao",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Expiration Date",
+      "variant": "standard",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Alex Morgan",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Expiration Date",
+      "variant": "small",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Alex Morgan",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Expiration Date",
+      "variant": "faint",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Alex Morgan",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Expiration Date",
+      "variant": "tiny",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Alex Morgan",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Expiration Date",
+      "variant": "blur",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Alex Morgan",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Expiration Date",
+      "variant": "washed",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Alex Morgan",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Expires on",
+      "variant": "standard",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Jane Lee",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Expires on",
+      "variant": "small",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Jane Lee",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Expires on",
+      "variant": "faint",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Jane Lee",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Expires on",
+      "variant": "tiny",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Jane Lee",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Expires on",
+      "variant": "blur",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Jane Lee",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Expires on",
+      "variant": "washed",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Jane Lee",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Date of expiry",
+      "variant": "standard",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Mira Rao",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Date of expiry",
+      "variant": "small",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Mira Rao",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Date of expiry",
+      "variant": "faint",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Mira Rao",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Date of expiry",
+      "variant": "tiny",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Mira Rao",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Date of expiry",
+      "variant": "blur",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Mira Rao",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Date of expiry",
+      "variant": "washed",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Mira Rao",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Valid through",
+      "variant": "standard",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Alex Morgan",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Valid through",
+      "variant": "small",
+      "expected_expired": true,
+      "outcome": "TP",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Alex Morgan",
+        "dob": "1995-06-14",
+        "expiry_date": "2020-01-31"
+      }
+    },
+    {
+      "label": "Valid through",
+      "variant": "faint",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Alex Morgan",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Valid through",
+      "variant": "tiny",
+      "expected_expired": false,
+      "outcome": "unread",
+      "expiry_exact": false,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Alex Morgan",
+        "dob": "1995-06-14"
+      }
+    },
+    {
+      "label": "Valid through",
+      "variant": "blur",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Alex Morgan",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    },
+    {
+      "label": "Valid through",
+      "variant": "washed",
+      "expected_expired": false,
+      "outcome": "TN",
+      "expiry_exact": true,
+      "dob_exact": true,
+      "name_exact": true,
+      "readings": {
+        "full_name": "Alex Morgan",
+        "dob": "1995-06-14",
+        "expiry_date": "2035-11-24"
+      }
+    }
+  ]
+}

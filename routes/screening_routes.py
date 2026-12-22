@@ -1,3 +1,6 @@
+from clock_utc import utc_now
+from flask import abort
+from pathlib import Path
 import json
 from datetime import datetime
 from flask import current_app
@@ -56,8 +59,8 @@ def new_screening():
 @login_required
 def screening_result(screening_id):
     """Comprehensive screening analysis result page with interactive image viewer."""
-    screening = Screening.query.get_or_404(screening_id)
-    document = Document.query.get(screening.document_id)
+    screening = db.get_or_404(Screening, screening_id)
+    document = db.session.get(Document, screening.document_id)
     extracted_data = ExtractedData.query.filter_by(document_id=screening.document_id).all()
     regions = next((json.loads(row.field_value) for row in extracted_data
                     if row.source == 'OCR_REGIONS'), [])
@@ -94,7 +97,7 @@ def screening_result(screening_id):
 @login_required
 def submit_human_review(screening_id):
     """Updates human reviewer decision and notes."""
-    screening = Screening.query.get_or_404(screening_id)
+    screening = db.get_or_404(Screening, screening_id)
     new_status = request.form.get('review_status', 'Reviewed')
     notes = request.form.get('reviewer_notes', '').strip()
 
@@ -102,7 +105,7 @@ def submit_human_review(screening_id):
     if new_status in valid_statuses:
         screening.status = new_status
         screening.reviewer_notes = notes
-        screening.reviewed_at = datetime.utcnow()
+        screening.reviewed_at = utc_now()
         screening.reviewed_by = session.get('username', 'Officer')
         db.session.commit()
 
@@ -116,6 +119,15 @@ def submit_human_review(screening_id):
 @login_required
 def serve_upload(filename):
     """Safely serves uploaded document files for preview."""
+    if not Document.query.filter((Document.stored_filename == filename) |
+                                 (Document.presented_face_filename == filename)).first():
+        abort(404)
+    if (Path(Config.UPLOAD_FOLDER) / filename).is_symlink():
+        abort(404)
+    import vault
+    if vault.active:
+        from services.private_files import serve
+        return serve(filename)
     return send_from_directory(Config.UPLOAD_FOLDER, filename)
 
 
@@ -123,4 +135,15 @@ def serve_upload(filename):
 @login_required
 def serve_processed(filename):
     """Serves processed ELA and visual forensic maps."""
+    if not filename.startswith('ela_vis_') or not filename.endswith('.png'):
+        abort(404)
+    if not Document.query.filter(Document.stored_filename.in_(
+            [filename[8:-4] + ext for ext in ('.jpg', '.png', '.jpeg')])).first():
+        abort(404)
+    if (Path(Config.PROCESSED_FOLDER) / filename).is_symlink():
+        abort(404)
+    import vault
+    if vault.active:
+        from services.private_files import serve
+        return serve(filename)
     return send_from_directory(Config.PROCESSED_FOLDER, filename)

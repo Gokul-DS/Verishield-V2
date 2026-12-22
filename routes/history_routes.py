@@ -1,22 +1,20 @@
-import os
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, flash, redirect, render_template, request, url_for
+
 from database import db
 from models.screening import Screening
-from models.document import Document
 from routes.auth_routes import login_required
-from services.audit_service import log_action
 
-history_bp = Blueprint('history', __name__)
+history_bp = Blueprint("history", __name__)
 
 
-@history_bp.route('/history')
+@history_bp.route("/history")
 @login_required
 def index():
     """Screening history with search and multi-criteria filtering."""
-    search = request.args.get('search', '').strip()
-    doc_type = request.args.get('doc_type', '').strip()
-    risk_level = request.args.get('risk_level', '').strip()
-    status = request.args.get('status', '').strip()
+    search = request.args.get("search", "").strip()
+    doc_type = request.args.get("doc_type", "").strip()
+    risk_level = request.args.get("risk_level", "").strip()
+    status = request.args.get("status", "").strip()
 
     query = Screening.query
 
@@ -24,60 +22,84 @@ def index():
         search_fmt = f"%{search}%"
         if search.isdigit():
             query = query.filter(
-                (Screening.id == int(search)) |
-                (Screening.full_name.ilike(search_fmt)) |
-                (Screening.document_number.ilike(search_fmt))
+                (Screening.id == int(search))
+                | (Screening.full_name.ilike(search_fmt))
+                | (Screening.document_number.ilike(search_fmt))
             )
         else:
             query = query.filter(
-                (Screening.full_name.ilike(search_fmt)) |
-                (Screening.document_number.ilike(search_fmt))
+                (Screening.full_name.ilike(search_fmt))
+                | (Screening.document_number.ilike(search_fmt))
             )
 
     if doc_type:
         query = query.filter(Screening.document_type == doc_type)
 
-    if risk_level in ['LOW', 'MEDIUM', 'HIGH', 'UNRATED']:
+    if risk_level in ["LOW", "MEDIUM", "HIGH", "UNRATED"]:
         query = query.filter(Screening.risk_level == risk_level)
 
     if status:
         query = query.filter(Screening.status == status)
 
-    page = request.args.get('page', 1, type=int)
-    screenings_pagination = query.order_by(Screening.id.desc()).paginate(page=page, per_page=12, error_out=False)
+    page = request.args.get("page", 1, type=int)
+    screenings_pagination = query.order_by(Screening.id.desc()).paginate(
+        page=page, per_page=12, error_out=False
+    )
 
     return render_template(
-        'history.html',
+        "history.html",
         pagination=screenings_pagination,
         search=search,
         selected_doc_type=doc_type,
         selected_risk=risk_level,
-        selected_status=status
+        selected_status=status,
     )
 
 
-@history_bp.route('/history/delete/<int:screening_id>', methods=['POST'])
+@history_bp.route("/history/delete/<int:screening_id>", methods=["POST"])
 @login_required
 def delete_screening(screening_id):
     """Deletes a screening record and associated files."""
-    screening = Screening.query.get_or_404(screening_id)
-    doc_id = screening.document_id
-
-    log_action('Record Deleted', screening_id=screening.id, details=f"Screening #{screening.id} deleted by officer.")
-    db.session.delete(screening)
-
-    # If document has no other screenings, remove file
-    if doc_id:
-        doc = Document.query.get(doc_id)
-        if doc and not doc.screenings:
-            from config import Config
-            try:
-                p = os.path.join(Config.UPLOAD_FOLDER, doc.stored_filename)
-                if os.path.exists(p): os.remove(p)
-            except Exception:
-                pass
-            db.session.delete(doc)
+    screening = db.get_or_404(Screening, screening_id)
+    stage_deletion(screening)
+    from services.retention import drain
 
     db.session.commit()
-    flash(f"Screening record #{screening_id} deleted successfully.", 'info')
-    return redirect(url_for('history.index'))
+    if drain():
+        flash(
+            "Record deleted. File cleanup pending. Close locked files and restart VeriShield.",
+            "warning",
+        )
+    else:
+        flash(f"Screening record #{screening_id} deleted successfully.", "info")
+    return redirect(url_for("history.index"))
+
+
+def stage_deletion(screening):
+    """Stage related rows and cleanup jobs in the caller's transaction."""
+    screening_id = screening.id
+    from pathlib import Path
+
+    from flask import session
+
+    from models.audit_log import AuditLog
+    from services.retention import schedule
+
+    doc = screening.document
+    if doc and Screening.query.filter_by(document_id=doc.id).count() == 1:
+        schedule("UPLOAD_FOLDER", doc.stored_filename)
+        schedule("UPLOAD_FOLDER", doc.presented_face_filename)
+        schedule("PROCESSED_FOLDER", f"ela_vis_{Path(doc.stored_filename).stem}.png")
+        schedule("PROCESSED_FOLDER", f"ela_temp_{doc.stored_filename}.jpg")
+        db.session.delete(doc)
+    else:
+        db.session.delete(screening)
+    schedule("REPORTS_FOLDER", f"report_screening_{screening_id:06d}.pdf")
+    db.session.add(
+        AuditLog(
+            action="Record Deleted",
+            user_id=session["user_id"],
+            username=session["username"],
+            details=f"Screening #{screening_id} removed.",
+        )
+    )

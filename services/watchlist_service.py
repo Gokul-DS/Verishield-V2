@@ -63,7 +63,7 @@ def add_watchlist_record(document_number, entity_name, reason, nationality="UTOP
 
 def delete_watchlist_record(record_id):
     """Deletes a record from the demo watchlist."""
-    rec = WatchlistRecord.query.get(record_id)
+    rec = db.session.get(WatchlistRecord, record_id)
     if rec:
         db.session.delete(rec)
         db.session.commit()

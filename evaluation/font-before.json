@@ -1,0 +1,451 @@
+{
+  "cutoff": "2026-12-22",
+  "summary": {
+    "n": 24,
+    "median_ms": 560.5,
+    "outcomes": {
+      "TP": 6,
+      "TN": 6,
+      "unread": 12
+    },
+    "exact": {
+      "full_name": 24,
+      "dob": 12,
+      "expiry_date": 12
+    }
+  },
+  "rows": [
+    {
+      "case": "DejaVuSerif-0",
+      "variant": "DejaVuSerif",
+      "sha256": "fe8c6dedacd8e919b92a265d0021132e65e34c20594ab43c99232a6cb62967b2",
+      "expected": {
+        "full_name": "Uma Das",
+        "dob": "16.01.1982",
+        "expiry_date": "15/12/2021"
+      },
+      "observed": {
+        "full_name": "Uma Das",
+        "dob": "16.01.1982",
+        "expiry_date": "15/12/2021"
+      },
+      "outcome": "TP",
+      "ms": 1446,
+      "text": "TRAINING SAMPLE\nExpires On: 15/12/2021\nName: Uma Das\nDOB:16.01.1982",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSerif-1",
+      "variant": "DejaVuSerif",
+      "sha256": "5547dbc6988a86f7a5dcf923ce25c85a53038d0a2956fbbaf617bd05f6ffb561",
+      "expected": {
+        "full_name": "Sana Gill",
+        "dob": "17.02.1983",
+        "expiry_date": "16/11/2031"
+      },
+      "observed": {
+        "full_name": "Sana Gill",
+        "dob": "17.02.1983",
+        "expiry_date": "16/11/2031"
+      },
+      "outcome": "TN",
+      "ms": 1490,
+      "text": "TRAINING SAMPLE\nExpires On: 16/11/2031\nName: Sana Gill\nDOB:17.02.1983",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSerif-2",
+      "variant": "DejaVuSerif",
+      "sha256": "75dbd560ae8aeb387def96b9affd2ffbedacdc990739e00854ea9c1dfd39bffe",
+      "expected": {
+        "full_name": "Ari Stone",
+        "dob": "18.03.1984",
+        "expiry_date": "17/10/2021"
+      },
+      "observed": {
+        "full_name": "Ari Stone",
+        "dob": "18.03.1984",
+        "expiry_date": "17/10/2021"
+      },
+      "outcome": "TP",
+      "ms": 583,
+      "text": "TRAINING SAMPLE\nExpires On: 17/10/2021\nName: Ari Stone\nDOB:18.03.1984",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSerif-3",
+      "variant": "DejaVuSerif",
+      "sha256": "da517ac989ef19b9c2a3437f0f3091b712fa485cd0404031d956a58ce9ebf002",
+      "expected": {
+        "full_name": "Jay Roy",
+        "dob": "19.04.1985",
+        "expiry_date": "18/09/2031"
+      },
+      "observed": {
+        "full_name": "Jay Roy",
+        "dob": "19.04.1985",
+        "expiry_date": "18/09/2031"
+      },
+      "outcome": "TN",
+      "ms": 580,
+      "text": "TRAINING SAMPLE\nExpires On: 18/09/2031\nName: Jay Roy\nDOB:19.04.1985",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSerif-4",
+      "variant": "DejaVuSerif",
+      "sha256": "fb8fa7c5d0370608837d90fb591c9111b05ca9455c0c20ac71e2e4abd7958009",
+      "expected": {
+        "full_name": "Ian Moss",
+        "dob": "20.05.1986",
+        "expiry_date": "19/08/2021"
+      },
+      "observed": {
+        "full_name": "Ian Moss",
+        "dob": "20.05.1986",
+        "expiry_date": "19/08/2021"
+      },
+      "outcome": "TP",
+      "ms": 586,
+      "text": "TRAINING SAMPLE\nExpires On: 19/08/2021\nName: Ian Moss\nDOB:20.05.1986",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSerif-5",
+      "variant": "DejaVuSerif",
+      "sha256": "d34650da3f22eacfbaa437e857ceaf6dafe35e7ae6c8437a0593af36e3d113cb",
+      "expected": {
+        "full_name": "Nina Shah",
+        "dob": "21.06.1987",
+        "expiry_date": "20/07/2031"
+      },
+      "observed": {
+        "full_name": "Nina Shah",
+        "dob": "21.06.1987",
+        "expiry_date": "20/07/2031"
+      },
+      "outcome": "TN",
+      "ms": 559,
+      "text": "TRAINING SAMPLE\nExpires On: 20/07/2031\nName: Nina Shah\nDOB:21.06.1987",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSerif-6",
+      "variant": "DejaVuSerif",
+      "sha256": "9489094ec8007d97a9422dc8c0efe43f3866ad646f39644b675f1cb868d340aa",
+      "expected": {
+        "full_name": "Devi Raj",
+        "dob": "22.07.1988",
+        "expiry_date": "21/06/2021"
+      },
+      "observed": {
+        "full_name": "Devi Raj",
+        "dob": "22.07.1988",
+        "expiry_date": "21/06/2021"
+      },
+      "outcome": "TP",
+      "ms": 642,
+      "text": "TRAINING SAMPLE\nExpires On: 21/06/2021\nName: Devi Raj\nDOB:22.07.1988",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSerif-7",
+      "variant": "DejaVuSerif",
+      "sha256": "15b6d4807079ab3759c79eb14f1c8a49d1a30be6a286e397825ff67825751f41",
+      "expected": {
+        "full_name": "Ali Park",
+        "dob": "23.08.1989",
+        "expiry_date": "22/05/2031"
+      },
+      "observed": {
+        "full_name": "Ali Park",
+        "dob": "23.08.1989",
+        "expiry_date": "22/05/2031"
+      },
+      "outcome": "TN",
+      "ms": 717,
+      "text": "TRAINING SAMPLE\nExpires On: 22/05/2031\nName: Ali Park\nDOB:23.08.1989",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSerif-8",
+      "variant": "DejaVuSerif",
+      "sha256": "2fdf534a90fd637c886e0921da7f4b94f4c735cee06519a7d4af2443933b179e",
+      "expected": {
+        "full_name": "Rosa Diaz",
+        "dob": "24.09.1990",
+        "expiry_date": "23/04/2021"
+      },
+      "observed": {
+        "full_name": "Rosa Diaz",
+        "dob": "24.09.1990",
+        "expiry_date": "23/04/2021"
+      },
+      "outcome": "TP",
+      "ms": 695,
+      "text": "TRAINING SAMPLE\nExpires On: 23/04/2021\nName: Rosa Diaz\nDOB:24.09.1990",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSerif-9",
+      "variant": "DejaVuSerif",
+      "sha256": "7ab6503352c0b1af6c399190a8b73bff0e2d6479188f8b97ece10bb9c86ad597",
+      "expected": {
+        "full_name": "Mel Reed",
+        "dob": "25.10.1991",
+        "expiry_date": "24/03/2031"
+      },
+      "observed": {
+        "full_name": "Mel Reed",
+        "dob": "25.10.1991",
+        "expiry_date": "24/03/2031"
+      },
+      "outcome": "TN",
+      "ms": 648,
+      "text": "TRAINING SAMPLE\nExpires On: 24/03/2031\nName: Mel Reed\nDOB:25.10.1991",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSerif-10",
+      "variant": "DejaVuSerif",
+      "sha256": "ba0275b9dff411993a3e5bc4891cfb9e9b9a109e2f89dfcb0e01a6c4d3f79d8c",
+      "expected": {
+        "full_name": "Kai Lin",
+        "dob": "26.11.1992",
+        "expiry_date": "25/02/2021"
+      },
+      "observed": {
+        "full_name": "Kai Lin",
+        "dob": "26.11.1992",
+        "expiry_date": "25/02/2021"
+      },
+      "outcome": "TP",
+      "ms": 481,
+      "text": "TRAINING SAMPLE\nExpires On: 25/02/2021\nName: Kai Lin\nDOB:26.11.1992",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSerif-11",
+      "variant": "DejaVuSerif",
+      "sha256": "52795d651b16487e266b894ef11341f0e7904ccd3e673be9d2df3869d271bc96",
+      "expected": {
+        "full_name": "Avni Lal",
+        "dob": "27.12.1993",
+        "expiry_date": "26/01/2031"
+      },
+      "observed": {
+        "full_name": "Avni Lal",
+        "dob": "27.12.1993",
+        "expiry_date": "26/01/2031"
+      },
+      "outcome": "TN",
+      "ms": 484,
+      "text": "TRAINING SAMPLE\nExpires On: 26/01/2031\nName: Avni Lal\nDOB:27.12.1993",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSansMono-0",
+      "variant": "DejaVuSansMono",
+      "sha256": "d3f9fdad340024912f800f474a74359d92767430ab50d65e107c3c5729ac21d5",
+      "expected": {
+        "full_name": "Uma Das",
+        "dob": "16.01.1982",
+        "expiry_date": "15/12/2021"
+      },
+      "observed": {
+        "full_name": "Uma Das"
+      },
+      "outcome": "unread",
+      "ms": 450,
+      "text": "TRAINING SAMPLE\nExpires 0n: 15/12/2021\nName: Uma Das\nD0B: 16.01.1982",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSansMono-1",
+      "variant": "DejaVuSansMono",
+      "sha256": "055018334a261a3ef76c5d2c97255efae24f0c99d33b3a8fbfc501f0ac11bf7a",
+      "expected": {
+        "full_name": "Sana Gill",
+        "dob": "17.02.1983",
+        "expiry_date": "16/11/2031"
+      },
+      "observed": {
+        "full_name": "Sana Gill"
+      },
+      "outcome": "unread",
+      "ms": 440,
+      "text": "TRAINING SAMPLE\nExpires 0n: 16/11/2031\nName: Sana Gill\nD0B: 17.02.1983",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSansMono-2",
+      "variant": "DejaVuSansMono",
+      "sha256": "b51e056f6d80968d3225023d5435e5a46ae581c7c3c2b2558bac36dbe7fdfaa5",
+      "expected": {
+        "full_name": "Ari Stone",
+        "dob": "18.03.1984",
+        "expiry_date": "17/10/2021"
+      },
+      "observed": {
+        "full_name": "Ari Stone"
+      },
+      "outcome": "unread",
+      "ms": 565,
+      "text": "TRAINING SAMPLE\nExpires 0n: 17/10/2021\nName: Ari Stone\nD0B: 18.03.1984",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSansMono-3",
+      "variant": "DejaVuSansMono",
+      "sha256": "07c4e84f4e3e843fa75d834a9fe9f620b0497b9c96ee26b64df3dd32da6ab76e",
+      "expected": {
+        "full_name": "Jay Roy",
+        "dob": "19.04.1985",
+        "expiry_date": "18/09/2031"
+      },
+      "observed": {
+        "full_name": "Jay Roy"
+      },
+      "outcome": "unread",
+      "ms": 620,
+      "text": "TRAINING SAMPLE\nExpires 0n: 18/09/2031\nName: Jay Roy\nD0B: 19.04.1985",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSansMono-4",
+      "variant": "DejaVuSansMono",
+      "sha256": "f4c4bce804bf74758ba2e9048ea784b9694f92444f05ac2bd81e1c1153a9a5f1",
+      "expected": {
+        "full_name": "Ian Moss",
+        "dob": "20.05.1986",
+        "expiry_date": "19/08/2021"
+      },
+      "observed": {
+        "full_name": "Ian Moss"
+      },
+      "outcome": "unread",
+      "ms": 516,
+      "text": "TRAINING SAMPLE\nExpires 0n: 19/08/2021\nName: Ian Moss\nD0B: 20.05.1986",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSansMono-5",
+      "variant": "DejaVuSansMono",
+      "sha256": "95417b6d3c6a6c8ad256dcff8a37f25120da0e41739212b0ce5cca3ce13d4f96",
+      "expected": {
+        "full_name": "Nina Shah",
+        "dob": "21.06.1987",
+        "expiry_date": "20/07/2031"
+      },
+      "observed": {
+        "full_name": "Nina Shah"
+      },
+      "outcome": "unread",
+      "ms": 548,
+      "text": "TRAINING SAMPLE\nExpires 0n: 20/07/2031\nName: Nina Shah\nD0B: 21.06.1987",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSansMono-6",
+      "variant": "DejaVuSansMono",
+      "sha256": "9b3ea86a6362153f66eed2cbdead3bfdf2355ed50e435752b097ebe2ee70d659",
+      "expected": {
+        "full_name": "Devi Raj",
+        "dob": "22.07.1988",
+        "expiry_date": "21/06/2021"
+      },
+      "observed": {
+        "full_name": "Devi Raj"
+      },
+      "outcome": "unread",
+      "ms": 504,
+      "text": "TRAINING SAMPLE\nExpires 0n: 21/06/2021\nName: Devi Raj\nD0B: 22.07.1988",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSansMono-7",
+      "variant": "DejaVuSansMono",
+      "sha256": "1c875007acab99836e3d0e988b3baccae31370fff80233dd98f5d6c4dec6c7f9",
+      "expected": {
+        "full_name": "Ali Park",
+        "dob": "23.08.1989",
+        "expiry_date": "22/05/2031"
+      },
+      "observed": {
+        "full_name": "Ali Park"
+      },
+      "outcome": "unread",
+      "ms": 513,
+      "text": "TRAINING SAMPLE\nExpires 0n: 22/05/2031\nName: Ali Park\nD0B: 23.08.1989",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSansMono-8",
+      "variant": "DejaVuSansMono",
+      "sha256": "a78feae81aa95aaedf834705b0e886bbdfa867902412fb6fcb58079709164a30",
+      "expected": {
+        "full_name": "Rosa Diaz",
+        "dob": "24.09.1990",
+        "expiry_date": "23/04/2021"
+      },
+      "observed": {
+        "full_name": "Rosa Diaz"
+      },
+      "outcome": "unread",
+      "ms": 490,
+      "text": "TRAINING SAMPLE\nExpires 0n: 23/04/2021\nName: Rosa Diaz\nD0B: 24.09.1990",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSansMono-9",
+      "variant": "DejaVuSansMono",
+      "sha256": "895ff0487a44e4cabc60f572d3004a14ac4bb3eb3a834f3a13aa34ac6a527e5b",
+      "expected": {
+        "full_name": "Mel Reed",
+        "dob": "25.10.1991",
+        "expiry_date": "24/03/2031"
+      },
+      "observed": {
+        "full_name": "Mel Reed"
+      },
+      "outcome": "unread",
+      "ms": 523,
+      "text": "TRAINING SAMPLE\nExpires 0n: 24/03/2031\nName: Mel Reed\nD0B: 25.10.1991",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSansMono-10",
+      "variant": "DejaVuSansMono",
+      "sha256": "939e467b30b9190947b7457ad926060dc48614e9f16d898b5cdf936f31ae0b27",
+      "expected": {
+        "full_name": "Kai Lin",
+        "dob": "26.11.1992",
+        "expiry_date": "25/02/2021"
+      },
+      "observed": {
+        "full_name": "Kai Lin"
+      },
+      "outcome": "unread",
+      "ms": 505,
+      "text": "TRAINING SAMPLE\nExpires 0n: 25/02/2021\nName: Kai Lin\nD0B: 26.11.1992",
+      "rotation": 0
+    },
+    {
+      "case": "DejaVuSansMono-11",
+      "variant": "DejaVuSansMono",
+      "sha256": "a27aa92912def7ffeaad4b349f58f6d7896631d60c4c7c029af6c0d89895212c",
+      "expected": {
+        "full_name": "Avni Lal",
+        "dob": "27.12.1993",
+        "expiry_date": "26/01/2031"
+      },
+      "observed": {
+        "full_name": "Avni Lal"
+      },
+      "outcome": "unread",
+      "ms": 562,
+      "text": "TRAINING SAMPLE\nExpires 0n: 26/01/2031\nName: Avni Lal\nD0B: 27.12.1993",
+      "rotation": 0
+    }
+  ]
+}

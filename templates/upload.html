@@ -15,7 +15,10 @@
             <span style="font-size: 11px; color: var(--text-muted);">Max size: 10 MB (JPG, PNG, PDF)</span>
         </div>
 
-        <form id="screening-form" action="{{ url_for('screening.new_screening') }}" method="POST" enctype="multipart/form-data">
+        {% if not demo_mode %}
+        <p style="margin:0 0 16px;color:var(--text-muted);font-size:14px">Use synthetic samples only. Scans and photos stay on this computer until you delete the record in History. Downloaded PDFs must be removed separately.</p>
+        {% endif %}
+        <form id="screening-form" action="{{ url_for('screening.new_screening') }}" method="POST" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
 
 
             <!-- Drag & Drop Zone -->
@@ -24,7 +27,7 @@
                 <div id="dropzone" class="dropzone">
                     <div class="dropzone-icon">📄</div>
                     <div class="dropzone-text">Drag & drop document image or PDF here</div>
-                    <div class="dropzone-sub">Choose a clear scan with readable text. For PDFs, only the first embedded image is screened.</div>
+                    <div class="dropzone-sub">Choose a clear scan with readable text. PDFs must have one page with one embedded scan.</div>
                     <input type="file" id="document_file" name="document_file" accept=".jpg,.jpeg,.png,.pdf" style="display: none;">
                 </div>
 
@@ -151,7 +154,7 @@
 {% else %}
         <div class="card">
             <h3>Prepare the scan</h3>
-            <p>Use a sharp, upright JPG or PNG with all four edges visible. For a scanned PDF, only the first embedded image is read.</p>
+            <p>Use a sharp, upright JPG or PNG with all four edges visible. Use a PNG export for PDFs containing overlays or multiple images.</p>
             <p>Form entries are compared with the scan. Missing text stays unverified. A reviewer must compare portraits manually.</p>
         </div>
 {% endif %}

@@ -1,0 +1,2296 @@
+{
+  "cutoff": "2026-12-22",
+  "summary": {
+    "n": 120,
+    "median_ms": 485.0,
+    "outcomes": {
+      "TP": 60,
+      "TN": 60
+    },
+    "exact": {
+      "full_name": 120,
+      "dob": 118,
+      "expiry_date": 120
+    }
+  },
+  "rows": [
+    {
+      "case": "plain-0",
+      "variant": "plain",
+      "sha256": "98ea0528137e42814a2a9458b488893f5cc1a70261546215f8ccaa79d3f3fa12",
+      "expected": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "observed": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "outcome": "TP",
+      "ms": 1182,
+      "text": "SYNTHETIC TEST\nFull Name: Mira Rao\nDate of Birth: 1980-12-26\nExpiry Date: 2022-01-14",
+      "rotation": 0
+    },
+    {
+      "case": "plain-1",
+      "variant": "plain",
+      "sha256": "c9bb655ddd8cc7a3909df02165f61d98f1dbd8e95e5bde24ab9a5cd3d8c94365",
+      "expected": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "observed": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "outcome": "TN",
+      "ms": 1133,
+      "text": "SYNTHETIC TEST\nFull Name: Alex Morgan\nExpiry Date: 2031-02-15\nDate of Birth: 1981-11-25",
+      "rotation": 0
+    },
+    {
+      "case": "plain-2",
+      "variant": "plain",
+      "sha256": "a942198b01259bd1e9b988ae7bef132880356441e9b76165d460671ca1e03558",
+      "expected": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "observed": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "outcome": "TP",
+      "ms": 472,
+      "text": "SYNTHETIC TEST\nFull Name: Jane Lee\nDate of Birth: 1982-10-24\nValid Until: 2022-03-16",
+      "rotation": 0
+    },
+    {
+      "case": "plain-3",
+      "variant": "plain",
+      "sha256": "52cf94d4cbfb3e5650249f9e71b0a906677d7210196bf4f0994606dff0581501",
+      "expected": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "observed": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "outcome": "TN",
+      "ms": 514,
+      "text": "SYNTHETIC TEST\nFull Name: Omar Khan\nDate of Birth: 1983-09-23\nValid Until: 2031-04-17",
+      "rotation": 0
+    },
+    {
+      "case": "plain-4",
+      "variant": "plain",
+      "sha256": "3e27abc13863d1ceec09963cc17992a5675acb48edde0860126d8f851ca17cd0",
+      "expected": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "observed": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "outcome": "TP",
+      "ms": 469,
+      "text": "SYNTHETIC TEST\nFull Name: Nora Bell\nExpiration Date: 2022-05-18\nDate of Birth: 1984-08-22",
+      "rotation": 0
+    },
+    {
+      "case": "plain-5",
+      "variant": "plain",
+      "sha256": "70e18940df520d467a4e6f758a1180843efd325216788931e9619cc9eb0bbcd9",
+      "expected": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "observed": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "outcome": "TN",
+      "ms": 463,
+      "text": "SYNTHETIC TEST\nFull Name: Jay Kumar\nDate of Birth: 1985-07-21\nExpiration Date: 2031-06-19",
+      "rotation": 0
+    },
+    {
+      "case": "plain-6",
+      "variant": "plain",
+      "sha256": "e38dc55f1d7d95b52af492ba00e5cbeec4ebd992f668765280e933a5eea2b6a5",
+      "expected": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "observed": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "outcome": "TP",
+      "ms": 477,
+      "text": "SYNTHETIC TEST\nFull Name: Priya Roy\nDate of Birth: 1986-06-20\nExpires on: 2022-07-20",
+      "rotation": 0
+    },
+    {
+      "case": "plain-7",
+      "variant": "plain",
+      "sha256": "d7cd00aa58b1076a2f508ed65d63286871360ef616697d6cccfd70d571b93801",
+      "expected": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "observed": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "outcome": "TN",
+      "ms": 507,
+      "text": "SYNTHETIC TEST\nFull Name: Leo Chen\nExpires on: 2031-08-21\nDate of Birth: 1987-05-19",
+      "rotation": 0
+    },
+    {
+      "case": "plain-8",
+      "variant": "plain",
+      "sha256": "f54f8ee4381dcc8f1e11ebb734dbda3689ac7a337a9ff4917cc5e7c60fae71e1",
+      "expected": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "observed": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "outcome": "TP",
+      "ms": 524,
+      "text": "SYNTHETIC TEST\nFull Name: Sara Paul\nDate of Birth: 1988-04-18\nDate of Expiry: 2022-09-22",
+      "rotation": 0
+    },
+    {
+      "case": "plain-9",
+      "variant": "plain",
+      "sha256": "cf68b869e601be969417c88f0095f74c96d3ded6bc1d0d8557e6820bb94d4604",
+      "expected": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "observed": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "outcome": "TN",
+      "ms": 470,
+      "text": "SYNTHETIC TEST\nFull Name: Dan Kim\nDate of Birth: 1989-03-17\nDate of Expiry: 2031-10-23",
+      "rotation": 0
+    },
+    {
+      "case": "plain-10",
+      "variant": "plain",
+      "sha256": "929f35946016a69a7231068df434bfed6cdf2053f9966b9c4a97536d6c8812d1",
+      "expected": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "observed": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "outcome": "TP",
+      "ms": 493,
+      "text": "SYNTHETIC TEST\nFull Name: Asha Patel\nValid through: 2022-11-24\nDate of Birth: 1990-02-16",
+      "rotation": 0
+    },
+    {
+      "case": "plain-11",
+      "variant": "plain",
+      "sha256": "83d50499c1d68f8fa29cd31795f13e52927538a21cc4d98e72c7fa0e7e2b68df",
+      "expected": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "observed": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "outcome": "TN",
+      "ms": 467,
+      "text": "SYNTHETIC TEST\nFull Name: Ravi Sen\nDate of Birth: 1991-01-15\nValid through: 2031-12-25",
+      "rotation": 0
+    },
+    {
+      "case": "cw-0",
+      "variant": "cw",
+      "sha256": "5fc5bcddf95c3cd90b84f9239933b4348726cd83b85ea32cf7ab8cdc111ea477",
+      "expected": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "observed": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "outcome": "TP",
+      "ms": 476,
+      "text": "Expiry Date: 2022-01-14\nDate of Birth: 1980-12-26\nFull Name: Mira Rao\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "cw-1",
+      "variant": "cw",
+      "sha256": "dee00ecf81ea27b5acb00f55226971339b89345f7983444f1545d2c2a856be07",
+      "expected": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "observed": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "outcome": "TN",
+      "ms": 399,
+      "text": "Date of Birth: 1981-11-25\nExpiry Date: 2031-02-15\nFull Name: Alex Morgan\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "cw-2",
+      "variant": "cw",
+      "sha256": "064a9f90fdda616e8e3ad5ecf7f9e2baf22bd7cb275df99e1c259190e7c65473",
+      "expected": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "observed": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "outcome": "TP",
+      "ms": 494,
+      "text": "Valid Until: 2022-03-16\nDate of Birth: 1982-10-24\nFull Name: Jane Lee\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "cw-3",
+      "variant": "cw",
+      "sha256": "b78092ad748aca73155b88691768f26c43b5fbd898f35c8caa317ba3ad9ca05c",
+      "expected": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "observed": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "outcome": "TN",
+      "ms": 495,
+      "text": "Valid Until: 2031-04-17\nDate of Birth: 1983-09-23\nFull Name: Omar Khan\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "cw-4",
+      "variant": "cw",
+      "sha256": "86d2a5159942eee7ab013d8d91bbe232a7b437b26f8460ff8182d9b5a9e8b967",
+      "expected": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "observed": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "outcome": "TP",
+      "ms": 525,
+      "text": "Date of Birth: 1984-08-22\nExpiration Date: 2022-05-18\nFull Name: Nora Bell\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "cw-5",
+      "variant": "cw",
+      "sha256": "80eafdbb14eb1d271842f22ad39947030d19e55edeee22cfb126320c618b5974",
+      "expected": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "observed": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "outcome": "TN",
+      "ms": 438,
+      "text": "Expiration Date: 2031-06-19\nDate of Birth: 1985-07-21\nFull Name: Jay Kumar\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "cw-6",
+      "variant": "cw",
+      "sha256": "80813be0ceffaccdc9ae48c8201cc4458df023dbff6f8f0221c79f32501f8507",
+      "expected": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "observed": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "outcome": "TP",
+      "ms": 399,
+      "text": "Expires on: 2022-07-20\nDate of Birth: 1986-06-20\nFull Name: Priya Roy\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "cw-7",
+      "variant": "cw",
+      "sha256": "ec1ab59914270e9c15b823f4f6de198771f7ed056df9f38bec2ea66a64bd9a41",
+      "expected": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "observed": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "outcome": "TN",
+      "ms": 527,
+      "text": "Date of Birth: 1987-05-19\nExpires on: 2031-08-21\nFull Name: Leo Chen\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "cw-8",
+      "variant": "cw",
+      "sha256": "34ec02767e5346e98f4cb9f5d196cab99a666bc0159ac2aef6c33b5790ac9a35",
+      "expected": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "observed": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "outcome": "TP",
+      "ms": 428,
+      "text": "Date of Expiry: 2022-09-22\nDate of Birth: 1988-04-18\nFull Name: Sara Paul\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "cw-9",
+      "variant": "cw",
+      "sha256": "72c2616d91b32cfe9cef4b6351ac45895a814c6847cc2f110c07e5f3721554e6",
+      "expected": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "observed": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "outcome": "TN",
+      "ms": 518,
+      "text": "Date of Expiry: 2031-10-23\nDate of Birth: 1989-03-17\nFull Name: Dan Kim\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "cw-10",
+      "variant": "cw",
+      "sha256": "487ae9f615d486033291b36b730bd59590b628ce048bd9856ec6117769f897bd",
+      "expected": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "observed": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "outcome": "TP",
+      "ms": 514,
+      "text": "Date of Birth: 1990-02-16\nValid through: 2022-11-24\nFull Name: Asha Patel\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "cw-11",
+      "variant": "cw",
+      "sha256": "c01e8fb7d93c2a0143152667947d588942d1e09535acc58a337ff3f72a8bc7b4",
+      "expected": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "observed": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "outcome": "TN",
+      "ms": 489,
+      "text": "Valid through: 2031-12-25\nDate of Birth: 1991-01-15\nFull Name: Ravi Sen\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "ccw-0",
+      "variant": "ccw",
+      "sha256": "3598123bc2c2cf425b54536f4c09daa5a71e34621a23dd17916de2d268be24bb",
+      "expected": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "observed": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "outcome": "TP",
+      "ms": 481,
+      "text": "Date of Birth: 1980-12-26\nExpiry Date: 2022-01-14\nFull Name: Mira Rao\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "ccw-1",
+      "variant": "ccw",
+      "sha256": "dc637a3d65d4ca900cb597478f35fb378b0ab4d2cc396dc6ccef87b9bdfb044d",
+      "expected": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "observed": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "outcome": "TN",
+      "ms": 457,
+      "text": "Date of Birth: 1981-11-25\nExpiry Date: 2031-02-15\nFull Name: Alex Morgan\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "ccw-2",
+      "variant": "ccw",
+      "sha256": "7d44e723e6e4d2ab5331669c90f67853cec8924df3df715f88371e7a31605c92",
+      "expected": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "observed": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "outcome": "TP",
+      "ms": 545,
+      "text": "Date of Birth: 1982-10-24\nValid Until: 2022-03-16\nFull Name: Jane Lee\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "ccw-3",
+      "variant": "ccw",
+      "sha256": "f1e21f332c3b66e4e400642e44b56610be8b5fa4f3c32bc93d4b9d3d17113df0",
+      "expected": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "observed": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "outcome": "TN",
+      "ms": 543,
+      "text": "Date of Birth: 1983-09-23\nFull Name: Omar Khan\nValid Until: 2031-04-17\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "ccw-4",
+      "variant": "ccw",
+      "sha256": "32c4883929e9574dd2e444321f17b376e086fad4e19ec6276737dd74d1e5c661",
+      "expected": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "observed": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "outcome": "TP",
+      "ms": 502,
+      "text": "Expiration Date: 2022-05-18\nDate of Birth: 1984-08-22\nFull Name: Nora Bell\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "ccw-5",
+      "variant": "ccw",
+      "sha256": "cf43352a5ef4b4931e065f2742b33edd2c4f6ffbeee9f2b207c9878529454d01",
+      "expected": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "observed": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "outcome": "TN",
+      "ms": 492,
+      "text": "Expiration Date: 2031-06-19\nDate of Birth: 1985-07-21\nFull Name: Jay Kumar\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "ccw-6",
+      "variant": "ccw",
+      "sha256": "c0bb2c3e951f122b5a63373f56122f01acb4c8f81acf5231a42f9ba3b966a48d",
+      "expected": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "observed": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "outcome": "TP",
+      "ms": 466,
+      "text": "Date of Birth: 1986-06-20\nExpires on: 2022-07-20\nFull Name: Priya Roy\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "ccw-7",
+      "variant": "ccw",
+      "sha256": "4a6c9d83bac72b78a69d4d1173781e8076582168996d7a968b7969dbaa273844",
+      "expected": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "observed": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "outcome": "TN",
+      "ms": 526,
+      "text": "Date of Birth: 1987-05-19\nExpires on: 2031-08-21\nFull Name: Leo Chen\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "ccw-8",
+      "variant": "ccw",
+      "sha256": "0e8c04413c6b19e1579fc9093c98a432d7a9930fe77e95a9eca6f6b2521505a5",
+      "expected": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "observed": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "outcome": "TP",
+      "ms": 574,
+      "text": "Date of Expiry: 2022-09-22\nDate of Birth: 1988-04-18\nFull Name: Sara Paul\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "ccw-9",
+      "variant": "ccw",
+      "sha256": "79b5dc6e44ecf49a3449f521c3a2e5123734d1620a23d28a4bdeed8115bca2aa",
+      "expected": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "observed": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "outcome": "TN",
+      "ms": 567,
+      "text": "Date of Expiry: 2031-10-23\nDate of Birth: 1989-03-17\nFull Name: Dan Kim\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "ccw-10",
+      "variant": "ccw",
+      "sha256": "cd20be328a0d2eccd03563a5872605680e6cd6b5f9c5416db57aff52f0073bd2",
+      "expected": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "observed": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "outcome": "TP",
+      "ms": 514,
+      "text": "Valid through: 2022-11-24\nDate of Birth: 1990-02-16\nFull Name: Asha Patel\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "ccw-11",
+      "variant": "ccw",
+      "sha256": "106b25a4a1670eaf93bc1e3377374285bcc0c45bb4bf313847bd5fdb1f88cdf7",
+      "expected": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "observed": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "outcome": "TN",
+      "ms": 521,
+      "text": "Date of Birth: 1991-01-15\nValid through: 2031-12-25\nFull Name: Ravi Sen\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "inverted-0",
+      "variant": "inverted",
+      "sha256": "d165da9d4bd5e8f3b47867ac3b6688f72f549c51c88d668f1e4fca56eae98f40",
+      "expected": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "observed": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "outcome": "TP",
+      "ms": 405,
+      "text": "Expiry Date: 2022-01-14\nDate of Birth: 1980-12-26\nFull Name: Mira Rao\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "inverted-1",
+      "variant": "inverted",
+      "sha256": "72ba997b1f1417eeaa3d3e783f191178909c5bb7ba26cf1b7bc1d91dc4fbbcc1",
+      "expected": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "observed": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "outcome": "TN",
+      "ms": 483,
+      "text": "Date of Birth: 1981-11-25\nExpiry Date: 2031-02-15\nFull Name: Alex Morgan\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "inverted-2",
+      "variant": "inverted",
+      "sha256": "a09825bbc1da29d6924c41800a57b03618e381d1191c6378e454073f3fbc622c",
+      "expected": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "observed": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "outcome": "TP",
+      "ms": 460,
+      "text": "Valid Until: 2022-03-16\nDate of Birth: 1982-10-24\nFull Name: Jane Lee\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "inverted-3",
+      "variant": "inverted",
+      "sha256": "262f40a4af7834a0e2ee238cce2989c7dbda07468d13526e5f0dd7edc40e4e70",
+      "expected": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "observed": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "outcome": "TN",
+      "ms": 563,
+      "text": "Valid Until: 2031-04-17\nDate of Birth: 1983-09-23\nFull Name: Omar Khan\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "inverted-4",
+      "variant": "inverted",
+      "sha256": "d508095710794d221f530b54690b2ee37eeecea602b052bafddd09cc9d20f175",
+      "expected": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "observed": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "outcome": "TP",
+      "ms": 567,
+      "text": "Date of Birth: 1984-08-22\nExpiration Date: 2022-05-18\nFull Name: Nora Bell\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "inverted-5",
+      "variant": "inverted",
+      "sha256": "5278ae8f9f2e8bec82c9adb200a2b9c38c5960ee78f758e214ef3161ffe5b0b0",
+      "expected": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "observed": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "outcome": "TN",
+      "ms": 564,
+      "text": "Expiration Date: 2031-06-19\nDate of Birth: 1985-07-21\nFull Name: Jay Kumar\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "inverted-6",
+      "variant": "inverted",
+      "sha256": "ecbf50bd56b797e0e83842d6159650a055c4388131e4425571f4df2f04a4260b",
+      "expected": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "observed": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "outcome": "TP",
+      "ms": 584,
+      "text": "Expires on: 2022-07-20\nDate of Birth: 1986-06-20\nFull Name: Priya Roy\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "inverted-7",
+      "variant": "inverted",
+      "sha256": "c46f7e9ce4d68802ddecb464c4bf28621739b7df4c149582d8aa970c89385cf8",
+      "expected": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "observed": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "outcome": "TN",
+      "ms": 517,
+      "text": "Date of Birth: 1987-05-19\nExpires on: 2031-08-21\nFull Name: Leo Chen\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "inverted-8",
+      "variant": "inverted",
+      "sha256": "a5025d5e47e332c4255cb35f006d34c561e293edbad7814f22bc1816183f7b53",
+      "expected": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "observed": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "outcome": "TP",
+      "ms": 522,
+      "text": "Date of Expiry: 2022-09-22\nDate of Birth: 1988-04-18\nFull Name: Sara Paul\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "inverted-9",
+      "variant": "inverted",
+      "sha256": "7ef6b5cb13d88e6d1783a2109b87b670048b7a07b042cf422fb18638db7883ed",
+      "expected": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "observed": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "outcome": "TN",
+      "ms": 553,
+      "text": "Date of Expiry: 2031-10-23\nDate of Birth: 1989-03-17\nFull Name: Dan Kim\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "inverted-10",
+      "variant": "inverted",
+      "sha256": "6c9c249fd78b3bccedc69f16c8a2766c3fe9e07d91eb21560ee2b629fd714723",
+      "expected": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "observed": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "outcome": "TP",
+      "ms": 478,
+      "text": "Date of Birth: 1990-02-16\nValid through: 2022-11-24\nFull Name: Asha Patel\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "inverted-11",
+      "variant": "inverted",
+      "sha256": "8f8f17b6d1bd04bfe65b51fd55794359ebf9a763642ed403f0694586984ff973",
+      "expected": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "observed": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "outcome": "TN",
+      "ms": 516,
+      "text": "Valid through: 2031-12-25\nDate of Birth: 1991-01-15\nFull Name: Ravi Sen\nSYNTHETIC TEST",
+      "rotation": 0
+    },
+    {
+      "case": "blur-0",
+      "variant": "blur",
+      "sha256": "bc95decd904c83c1272470bb191eccb0555a72c8fd567d8ffedc8b960b59e62e",
+      "expected": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "observed": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "outcome": "TP",
+      "ms": 470,
+      "text": "SYNTHETICTEST\nFull Name: Mira Rao\nDate of Birth:1980-12-26\nExpiry Date:2022-01-14",
+      "rotation": 0
+    },
+    {
+      "case": "blur-1",
+      "variant": "blur",
+      "sha256": "2f28a69c0d2d6d837ee059b517b38b190676700fd154be1ae00a0abe2651902f",
+      "expected": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "observed": {
+        "full_name": "Alex Morgan",
+        "expiry_date": "2031-02-15"
+      },
+      "outcome": "TN",
+      "ms": 598,
+      "text": "SYNTHETICTEST\nFull Name: Alex Morgan\nExpiry Date:2031-02-15\nDaB2:Da  B-:",
+      "rotation": 0
+    },
+    {
+      "case": "blur-2",
+      "variant": "blur",
+      "sha256": "6e6eb14d664238d63b0e4c83c636e65d887ba33e52c715d9ec6e8b4b5d2ecd99",
+      "expected": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "observed": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "outcome": "TP",
+      "ms": 557,
+      "text": "SYNTHETICTEST\nFull Name: Jane Lee\nDate of Birth:1982-10-24\nValid Until:2022-03-16",
+      "rotation": 0
+    },
+    {
+      "case": "blur-3",
+      "variant": "blur",
+      "sha256": "c4980ffb0227cd3a1aec1ff94b084d2c5748a079aa5852e68fe38e9e2730a7ce",
+      "expected": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "observed": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "outcome": "TN",
+      "ms": 468,
+      "text": "SYNTHETICTEST\nFull Name: Omar Khan\nDate of Birth:1983-09-23\nValid Until:2031-04-17",
+      "rotation": 0
+    },
+    {
+      "case": "blur-4",
+      "variant": "blur",
+      "sha256": "a5f313c9aae1540d97f5e07e3f05a79d3ba841e323bd52783391214dd26ad674",
+      "expected": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "observed": {
+        "full_name": "Nora Bell",
+        "expiry_date": "2022-05-18"
+      },
+      "outcome": "TP",
+      "ms": 499,
+      "text": "SYNTHETICTEST\nFull Name: Nora Bell\nExpiration Date:2022-05-18\nDay2:Da  -:",
+      "rotation": 0
+    },
+    {
+      "case": "blur-5",
+      "variant": "blur",
+      "sha256": "3e93e4773e06d8da8b595c5899b92b15493c04898226b24537a498e996bbd4e7",
+      "expected": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "observed": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "outcome": "TN",
+      "ms": 448,
+      "text": "SYNTHETICTEST\nFull Name: Jay Kumar\nDate of Birth:1985-07-21\nExpiration Date:2031-06-19",
+      "rotation": 0
+    },
+    {
+      "case": "blur-6",
+      "variant": "blur",
+      "sha256": "3256ab966223b47a3b9d4a3ba98c64ec602791c6140b416034c2c50b0db2eeed",
+      "expected": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "observed": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "outcome": "TP",
+      "ms": 491,
+      "text": "SYNTHETICTEST\nFull Name: Priya Roy\nDate of Birth:1986-06-20\nExpires on: 2022-07-20",
+      "rotation": 0
+    },
+    {
+      "case": "blur-7",
+      "variant": "blur",
+      "sha256": "890fd3a529e6a8c90a44c827dca72bac528fdb4854a0a57ca3597446fb748461",
+      "expected": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "observed": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "outcome": "TN",
+      "ms": 474,
+      "text": "SYNTHETICTEST\nFull Name: Leo Chen\nExpires on:2031-08-21\nDate of Birth:1987-05-19",
+      "rotation": 0
+    },
+    {
+      "case": "blur-8",
+      "variant": "blur",
+      "sha256": "cea5a418630f6c45baab3bd005613800ecb4ce2c58970d01fa86babeede52e0a",
+      "expected": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "observed": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "outcome": "TP",
+      "ms": 462,
+      "text": "SYNTHETICTEST\nFull Name: Sara Paul\nDate of Birth:1988-04-18\nDate of Expiry: 2022-09-22",
+      "rotation": 0
+    },
+    {
+      "case": "blur-9",
+      "variant": "blur",
+      "sha256": "89cf139b4bd1e8ef79f0a8f2b9839e5257ea18b83ded04a2195030726d56ec24",
+      "expected": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "observed": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "outcome": "TN",
+      "ms": 501,
+      "text": "SYNTHETICTEST\nFull Name: Dan Kim\nDate of Birth:1989-03-17\nDate of Expiry: 2031-10-23",
+      "rotation": 0
+    },
+    {
+      "case": "blur-10",
+      "variant": "blur",
+      "sha256": "acdcafb8b0aaacb711a27932acfd274774a323aeff386e7ff5bf34b64de2dac8",
+      "expected": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "observed": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "outcome": "TP",
+      "ms": 477,
+      "text": "SYNTHETICTEST\nFull Name: Asha Patel\nValid through:2022-11-24\nDate of Birth:1990-02-16",
+      "rotation": 0
+    },
+    {
+      "case": "blur-11",
+      "variant": "blur",
+      "sha256": "b49ab4b8b55f691b5851d69bf0d85c6bc563c39c139c1ae54f69bc7e80f7e519",
+      "expected": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "observed": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "outcome": "TN",
+      "ms": 454,
+      "text": "SYNTHETICTEST\nFull Name: Ravi Sen\nDate of Birth:1991-01-15\nValid through: 2031-12-25",
+      "rotation": 0
+    },
+    {
+      "case": "washed-0",
+      "variant": "washed",
+      "sha256": "190fcca0535af8a035b7175a58161da02ceab723d2cfeaa04f760ba38957f7b1",
+      "expected": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "observed": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "outcome": "TP",
+      "ms": 473,
+      "text": "SYNTHETIC TEST\nFull Name: Mira Rao\nDate of Birth: 1980-12-26\nExpiry Date: 2022-01-14",
+      "rotation": 0
+    },
+    {
+      "case": "washed-1",
+      "variant": "washed",
+      "sha256": "5b30f83231a9e68d50437d587d023e37ced4c8ee02774b24cb2f838c339a0021",
+      "expected": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "observed": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "outcome": "TN",
+      "ms": 426,
+      "text": "SYNTHETIC TEST\nFull Name: Alex Morgan\nExpiry Date: 2031-02-15\nDate of Birth: 1981-11-25",
+      "rotation": 0
+    },
+    {
+      "case": "washed-2",
+      "variant": "washed",
+      "sha256": "6e53eac5ee7afabc3e11dbce12666cbfa487106d70c3ac3b71bc50bf852dde0e",
+      "expected": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "observed": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "outcome": "TP",
+      "ms": 476,
+      "text": "SYNTHETIC TEST\nFull Name: Jane Lee\nDate of Birth: 1982-10-24\nValid Until: 2022-03-16",
+      "rotation": 0
+    },
+    {
+      "case": "washed-3",
+      "variant": "washed",
+      "sha256": "35379d01ae5b9a5f615e8119f6820bba2bb2afa2e6eb8dfb22e7df17c45c0849",
+      "expected": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "observed": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "outcome": "TN",
+      "ms": 506,
+      "text": "SYNTHETIC TEST\nFull Name: Omar Khan\nDate of Birth: 1983-09-23\nValid Until: 2031-04-17",
+      "rotation": 0
+    },
+    {
+      "case": "washed-4",
+      "variant": "washed",
+      "sha256": "77e7e9247dfe65b47dba6fe3a1039661b0b21f278ba7fa72a1e44ab462b52d29",
+      "expected": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "observed": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "outcome": "TP",
+      "ms": 486,
+      "text": "SYNTHETIC TEST\nFull Name: Nora Bell\nExpiration Date: 2022-05-18\nDate of Birth: 1984-08-22",
+      "rotation": 0
+    },
+    {
+      "case": "washed-5",
+      "variant": "washed",
+      "sha256": "ead2591086d859353c751e8308d9664cc6f34a78992cdeaeaa98fcafa7d24906",
+      "expected": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "observed": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "outcome": "TN",
+      "ms": 473,
+      "text": "SYNTHETIC TEST\nFull Name: Jay Kumar\nDate of Birth: 1985-07-21\nExpiration Date: 2031-06-19",
+      "rotation": 0
+    },
+    {
+      "case": "washed-6",
+      "variant": "washed",
+      "sha256": "7bea484f2e8216ef8325130ed1a599b41e86181cbcec5a233f04ae7a0c30f9d7",
+      "expected": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "observed": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "outcome": "TP",
+      "ms": 556,
+      "text": "SYNTHETIC TEST\nFull Name: Priya Roy\nDate of Birth: 1986-06-20\nExpires on: 2022-07-20",
+      "rotation": 0
+    },
+    {
+      "case": "washed-7",
+      "variant": "washed",
+      "sha256": "737f38a24fc9e4259e9c4a5802fa9cf6b6fd71e53fae12d7b91f94a086c8fc07",
+      "expected": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "observed": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "outcome": "TN",
+      "ms": 435,
+      "text": "SYNTHETIC TEST\nFull Name: Leo Chen\nExpires on: 2031-08-21\nDate of Birth: 1987-05-19",
+      "rotation": 0
+    },
+    {
+      "case": "washed-8",
+      "variant": "washed",
+      "sha256": "637e23aa67f59577af31045e069a64d8630325f88b45ab8dabb643ef767bb962",
+      "expected": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "observed": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "outcome": "TP",
+      "ms": 419,
+      "text": "SYNTHETIC TEST\nFull Name: Sara Paul\nDate of Birth: 1988-04-18\nDate of Expiry: 2022-09-22",
+      "rotation": 0
+    },
+    {
+      "case": "washed-9",
+      "variant": "washed",
+      "sha256": "8d18c17cc1b456e7d37dbcdb65090f3ae9a970bf2f4169c0361801668bec991d",
+      "expected": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "observed": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "outcome": "TN",
+      "ms": 520,
+      "text": "SYNTHETIC TEST\nFull Name: Dan Kim\nDate of Birth: 1989-03-17\nDate of Expiry: 2031-10-23",
+      "rotation": 0
+    },
+    {
+      "case": "washed-10",
+      "variant": "washed",
+      "sha256": "770b2b191f63242b375352af25ea8bab280fa2cb20a59c037d8bb4fc4e8ab6da",
+      "expected": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "observed": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "outcome": "TP",
+      "ms": 453,
+      "text": "SYNTHETIC TEST\nFull Name: Asha Patel\nValid through: 2022-11-24\nDate of Birth: 1990-02-16",
+      "rotation": 0
+    },
+    {
+      "case": "washed-11",
+      "variant": "washed",
+      "sha256": "6a3fe108977bd076e2a41afa7f3671b644b5d6afa29b1ee97dafc9f0c5de19ce",
+      "expected": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "observed": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "outcome": "TN",
+      "ms": 502,
+      "text": "SYNTHETIC TEST\nFull Name: Ravi Sen\nDate of Birth: 1991-01-15\nValid through: 2031-12-25",
+      "rotation": 0
+    },
+    {
+      "case": "tiny-0",
+      "variant": "tiny",
+      "sha256": "223390e09cd7103d0fc43653da586fab493f83631d4ec22aa06e8beac7c7b5b5",
+      "expected": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "observed": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "outcome": "TP",
+      "ms": 485,
+      "text": "SYNTHETIC TEST\nFull Name: Mira Rao\nDate of Birth: 1980-12-26\nExpiry Date: 2022-01-14",
+      "rotation": 0
+    },
+    {
+      "case": "tiny-1",
+      "variant": "tiny",
+      "sha256": "497ed011e8c2a5d003475a0ef8af13bccf64bb25fb904f3a780d3a704861a891",
+      "expected": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "observed": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "outcome": "TN",
+      "ms": 444,
+      "text": "SYNTHETIC TEST\nFull Name: Alex Morgan\nExpiry Date: 2031-02-15\nDate of Birth: 1981-11-25",
+      "rotation": 0
+    },
+    {
+      "case": "tiny-2",
+      "variant": "tiny",
+      "sha256": "2aefc7646034bcf2267b61927d6c6d60c1c4cddb7d080b60644c60bdf42b09c8",
+      "expected": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "observed": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "outcome": "TP",
+      "ms": 474,
+      "text": "SYNTHETIC TEST\nFull Name: Jane Lee\nDate of Birth: 1982-10-24\nValid Until: 2022-03-16",
+      "rotation": 0
+    },
+    {
+      "case": "tiny-3",
+      "variant": "tiny",
+      "sha256": "44259dc7131027954a9959707b45997c894b0d92ec407ceefadc6943fb401e7b",
+      "expected": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "observed": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "outcome": "TN",
+      "ms": 472,
+      "text": "SYNTHETIC TEST\nFull Name: Omar Khan\nDate of Birth: 1983-09-23\nValid Until: 2031-04-17",
+      "rotation": 0
+    },
+    {
+      "case": "tiny-4",
+      "variant": "tiny",
+      "sha256": "62921fc00383bcd8ce5aa91a5e6e1f9eb272c97566dc488428abba0e446fbd9b",
+      "expected": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "observed": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "outcome": "TP",
+      "ms": 501,
+      "text": "SYNTHETIC TEST\nFull Name: Nora Bell\nExpiration Date: 2022-05-18\nDate of Birth: 1984-08-22",
+      "rotation": 0
+    },
+    {
+      "case": "tiny-5",
+      "variant": "tiny",
+      "sha256": "da5e35b2166f319e6a1a48faf3e899c51da469700fdbcf829627026aa931803a",
+      "expected": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "observed": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "outcome": "TN",
+      "ms": 432,
+      "text": "SYNTHETIC TEST\nFull Name: Jay Kumar\nDate of Birth: 1985-07-21\nExpiration Date: 2031-06-19",
+      "rotation": 0
+    },
+    {
+      "case": "tiny-6",
+      "variant": "tiny",
+      "sha256": "f5fc3be45c212921b00323941fd6559d5041c6e9f3b14d8448d1d8404725bbcd",
+      "expected": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "observed": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "outcome": "TP",
+      "ms": 488,
+      "text": "SYNTHETIC TEST\nFull Name: Priya Roy\nDate of Birth: 1986-06-20\nExpires on: 2022-07-20",
+      "rotation": 0
+    },
+    {
+      "case": "tiny-7",
+      "variant": "tiny",
+      "sha256": "d32ec79321255c5048e9314645fd9352e8e5caa5180ee5cd1dc71aa1990ba12c",
+      "expected": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "observed": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "outcome": "TN",
+      "ms": 452,
+      "text": "SYNTHETIC TEST\nFull Name: Leo Chen\nExpires on: 2031-08-21\nDate of Birth: 1987-05-19",
+      "rotation": 0
+    },
+    {
+      "case": "tiny-8",
+      "variant": "tiny",
+      "sha256": "6c35e86bf0113a0d3ee1060b4848fa5a3f197cb2dd316fb2fc847216b240bac7",
+      "expected": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "observed": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "outcome": "TP",
+      "ms": 426,
+      "text": "SYNTHETIC TEST\nFull Name: Sara Paul\nDate of Birth: 1988-04-18\nDate of Expiry: 2022-09-22",
+      "rotation": 0
+    },
+    {
+      "case": "tiny-9",
+      "variant": "tiny",
+      "sha256": "33178ab18df12fe3c59e56bfb1c3c1f820c5199e9bdb33a0509233c00c90b04d",
+      "expected": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "observed": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "outcome": "TN",
+      "ms": 462,
+      "text": "SYNTHETIC TEST\nFull Name: Dan Kim\nDate of Birth: 1989-03-17\nDate of Expiry: 2031-10-23",
+      "rotation": 0
+    },
+    {
+      "case": "tiny-10",
+      "variant": "tiny",
+      "sha256": "6ec806691412b76e53a1a80bd81bf18770bb8592651c2d6c178414c1551c0dea",
+      "expected": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "observed": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "outcome": "TP",
+      "ms": 461,
+      "text": "SYNTHETIC TEST\nFull Name: Asha Patel\nValid through: 2022-11-24\nDate of Birth: 1990-02-16",
+      "rotation": 0
+    },
+    {
+      "case": "tiny-11",
+      "variant": "tiny",
+      "sha256": "c3c31046374547f143051114ea68074870fd3691533d171d20fc31fc93392dc3",
+      "expected": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "observed": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "outcome": "TN",
+      "ms": 542,
+      "text": "SYNTHETIC TEST\nFull Name: Ravi Sen\nDate of Birth: 1991-01-15\nValid through: 2031-12-25",
+      "rotation": 0
+    },
+    {
+      "case": "dim-0",
+      "variant": "dim",
+      "sha256": "fc1811e9468300df18b5d4bffd91027dc8348c7fdde334b21a6bede2c594e6fe",
+      "expected": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "observed": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "outcome": "TP",
+      "ms": 450,
+      "text": "SYNTHETIC TEST\nFull Name: Mira Rao\nDate of Birth: 1980-12-26\nExpiry Date: 2022-01-14",
+      "rotation": 0
+    },
+    {
+      "case": "dim-1",
+      "variant": "dim",
+      "sha256": "e9520d5b2b3acdba4929ef0fc2855a05f500a77ef91657db95a668dcc15a620f",
+      "expected": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "observed": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "outcome": "TN",
+      "ms": 465,
+      "text": "SYNTHETIC TEST\nFull Name: Alex Morgan\nExpiry Date: 2031-02-15\nDate of Birth: 1981-11-25",
+      "rotation": 0
+    },
+    {
+      "case": "dim-2",
+      "variant": "dim",
+      "sha256": "aa03bf2ed761bd4261956d35d14e5fb81855f5de19ea95d10a8b6478f1a9e59b",
+      "expected": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "observed": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "outcome": "TP",
+      "ms": 467,
+      "text": "SYNTHETIC TEST\nFull Name: Jane Lee\nDate of Birth: 1982-10-24\nValid Until: 2022-03-16",
+      "rotation": 0
+    },
+    {
+      "case": "dim-3",
+      "variant": "dim",
+      "sha256": "b832e9d83b8ff5bbb0538f9103cc77f4ce64d648dd8bed41a0307ce11cdd2155",
+      "expected": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "observed": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "outcome": "TN",
+      "ms": 512,
+      "text": "SYNTHETIC TEST\nFull Name: Omar Khan\nDate of Birth: 1983-09-23\nValid Until: 2031-04-17",
+      "rotation": 0
+    },
+    {
+      "case": "dim-4",
+      "variant": "dim",
+      "sha256": "5c8dbd7ca87f8ba1e7528be930261a6e18f1d14ffea6424f9516fecdd91ad2b5",
+      "expected": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "observed": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "outcome": "TP",
+      "ms": 510,
+      "text": "SYNTHETIC TEST\nFull Name: Nora Bell\nExpiration Date: 2022-05-18\nDate of Birth: 1984-08-22",
+      "rotation": 0
+    },
+    {
+      "case": "dim-5",
+      "variant": "dim",
+      "sha256": "d1eb15c32148b1c62188ea7a9998dd9288100dbf8943481eac92617e2e7d0f3e",
+      "expected": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "observed": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "outcome": "TN",
+      "ms": 485,
+      "text": "SYNTHETIC TEST\nFull Name: Jay Kumar\nDate of Birth: 1985-07-21\nExpiration Date: 2031-06-19",
+      "rotation": 0
+    },
+    {
+      "case": "dim-6",
+      "variant": "dim",
+      "sha256": "008c2b8aa8849554cd224517c6e2ca0c6d204385e69c1488f26abea2e121aab8",
+      "expected": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "observed": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "outcome": "TP",
+      "ms": 426,
+      "text": "SYNTHETIC TEST\nFull Name: Priya Roy\nDate of Birth: 1986-06-20\nExpires on: 2022-07-20",
+      "rotation": 0
+    },
+    {
+      "case": "dim-7",
+      "variant": "dim",
+      "sha256": "2938b8d987d8143be693eddbecaada0ca2da5707d23c6194dde7396f511d78a3",
+      "expected": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "observed": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "outcome": "TN",
+      "ms": 514,
+      "text": "SYNTHETIC TEST\nFull Name: Leo Chen\nExpires on: 2031-08-21\nDate of Birth: 1987-05-19",
+      "rotation": 0
+    },
+    {
+      "case": "dim-8",
+      "variant": "dim",
+      "sha256": "7a622364655dc899527fc49981b3e068433363191b1ce8b7f4ac6a13d6370981",
+      "expected": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "observed": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "outcome": "TP",
+      "ms": 437,
+      "text": "SYNTHETIC TEST\nFull Name: Sara Paul\nDate of Birth: 1988-04-18\nDate of Expiry: 2022-09-22",
+      "rotation": 0
+    },
+    {
+      "case": "dim-9",
+      "variant": "dim",
+      "sha256": "9989328ce2fa3cbf569ce00551bc037044d254f0a5c10f48c7521bb31371cd40",
+      "expected": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "observed": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "outcome": "TN",
+      "ms": 429,
+      "text": "SYNTHETIC TEST\nFull Name: Dan Kim\nDate of Birth: 1989-03-17\nDate of Expiry: 2031-10-23",
+      "rotation": 0
+    },
+    {
+      "case": "dim-10",
+      "variant": "dim",
+      "sha256": "768bdc2b48cc059aa523d406e1450e730597c2efe9273344494395edaec2899d",
+      "expected": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "observed": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "outcome": "TP",
+      "ms": 499,
+      "text": "SYNTHETIC TEST\nFull Name: Asha Patel\nValid through: 2022-11-24\nDate of Birth: 1990-02-16",
+      "rotation": 0
+    },
+    {
+      "case": "dim-11",
+      "variant": "dim",
+      "sha256": "f72e3e44480b26afb2dcadcdbf121ac8a4d96b308e30949296d2811802cb9242",
+      "expected": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "observed": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "outcome": "TN",
+      "ms": 473,
+      "text": "SYNTHETIC TEST\nFull Name: Ravi Sen\nDate of Birth: 1991-01-15\nValid through: 2031-12-25",
+      "rotation": 0
+    },
+    {
+      "case": "skew-0",
+      "variant": "skew",
+      "sha256": "723defd7ff41669195745e655b843a238d88e9746c89b2618e9a67df3ab4691e",
+      "expected": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "observed": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "outcome": "TP",
+      "ms": 551,
+      "text": "SYNTHETIC TEST\nFull Name: Mira Rao\nDate of Birth: 1980-12-26\nExpiry Date: 2022-01-14",
+      "rotation": 0
+    },
+    {
+      "case": "skew-1",
+      "variant": "skew",
+      "sha256": "b752cec55d0c6c6d8e3d70df776866d250f6db1bfc2dfb8ecee1e549c7ed7639",
+      "expected": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "observed": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "outcome": "TN",
+      "ms": 562,
+      "text": "SYNTHETIC TEST\nFull Name: Alex Morgan\nExpiry Date: 2031-02-15\nDate of Birth: 1981-11-25",
+      "rotation": 0
+    },
+    {
+      "case": "skew-2",
+      "variant": "skew",
+      "sha256": "5da9a78570e2f6b192906380ca641c0a7411b58114921e0c29329e3b995aea4d",
+      "expected": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "observed": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "outcome": "TP",
+      "ms": 423,
+      "text": "SYNTHETIC TEST\nFull Name: Jane Lee\nDate of Birth: 1982-10-24\nValid Until: 2022-03-16",
+      "rotation": 0
+    },
+    {
+      "case": "skew-3",
+      "variant": "skew",
+      "sha256": "446ffd2822f5698063345789bc193e6a3b5c65cba9bdcc63cfb50e8a830d6713",
+      "expected": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "observed": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "outcome": "TN",
+      "ms": 438,
+      "text": "SYNTHETIC TEST\nFull Name: Omar Khan\nDate of Birth: 1983-09-23\nValid Until: 2031-04-17",
+      "rotation": 0
+    },
+    {
+      "case": "skew-4",
+      "variant": "skew",
+      "sha256": "90c6599d6a05ad8b23a93ef3cb68f47040044d8b89be476639703f6d372c9210",
+      "expected": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "observed": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "outcome": "TP",
+      "ms": 393,
+      "text": "SYNTHETIC TEST\nFull Name: Nora Bell\nExpiration Date: 2022-05-18\nDate of Birth: 1984-08-22",
+      "rotation": 0
+    },
+    {
+      "case": "skew-5",
+      "variant": "skew",
+      "sha256": "051a74a4ac79abb83aa694ca27ae6a4c280604b227e54dd873e2e5fcb9cc3431",
+      "expected": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "observed": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "outcome": "TN",
+      "ms": 441,
+      "text": "SYNTHETIC TEST\nFull Name: Jay Kumar\nDate of Birth: 1985-07-21\nExpiration Date: 2031-06-19",
+      "rotation": 0
+    },
+    {
+      "case": "skew-6",
+      "variant": "skew",
+      "sha256": "ea94660fb2712dba77b50fe594d859dcd1fc26f94f8e52fe0727c5eef742ebfc",
+      "expected": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "observed": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "outcome": "TP",
+      "ms": 413,
+      "text": "SYNTHETIC TEST\nFull Name: Priya Roy\nDate of Birth: 1986-06-20\nExpires on: 2022-07-20",
+      "rotation": 0
+    },
+    {
+      "case": "skew-7",
+      "variant": "skew",
+      "sha256": "684cea1710fca7d9f430802efbfa53b7178ce3a1f8a1b79b03a33ac449909813",
+      "expected": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "observed": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "outcome": "TN",
+      "ms": 465,
+      "text": "SYNTHETIC TEST\nFull Name: Leo Chen\nExpires on: 2031-08-21\nDate of Birth: 1987-05-19",
+      "rotation": 0
+    },
+    {
+      "case": "skew-8",
+      "variant": "skew",
+      "sha256": "72004adae527cba5f371be03253e4062ededed7283fdf95091e9063d0e9a0825",
+      "expected": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "observed": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "outcome": "TP",
+      "ms": 499,
+      "text": "SYNTHETIC TEST\nFull Name: Sara Paul\nDate of Birth: 1988-04-18\nDate of Expiry: 2022-09-22",
+      "rotation": 0
+    },
+    {
+      "case": "skew-9",
+      "variant": "skew",
+      "sha256": "cdc2be5dde6d12164012607e271e80667a8985f8936f5b93f74d744dcb654641",
+      "expected": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "observed": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "outcome": "TN",
+      "ms": 438,
+      "text": "SYNTHETIC TEST\nFull Name: Dan Kim\nDate of Birth: 1989-03-17\nDate of Expiry: 2031-10-23",
+      "rotation": 0
+    },
+    {
+      "case": "skew-10",
+      "variant": "skew",
+      "sha256": "cbb33d76100ddf6a6ef7269364d61df281d65dc2f47b1a5f9fdaae80f0368e7a",
+      "expected": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "observed": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "outcome": "TP",
+      "ms": 423,
+      "text": "SYNTHETIC TEST\nFull Name: Asha Patel\nValid through: 2022-11-24\nDate of Birth: 1990-02-16",
+      "rotation": 0
+    },
+    {
+      "case": "skew-11",
+      "variant": "skew",
+      "sha256": "95f0f3d3e3cfc1e3b32aa68714817613e468d18c524d4f87798d5d048ff72385",
+      "expected": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "observed": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "outcome": "TN",
+      "ms": 414,
+      "text": "SYNTHETIC TEST\nFull Name: Ravi Sen\nDate of Birth: 1991-01-15\nValid through: 2031-12-25",
+      "rotation": 0
+    },
+    {
+      "case": "jpeg-0",
+      "variant": "jpeg",
+      "sha256": "7c1c9168646e1fe817c9158721f05deca8a3021bdedf08713bc4a2f6e1e033c9",
+      "expected": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "observed": {
+        "full_name": "Mira Rao",
+        "dob": "1980-12-26",
+        "expiry_date": "2022-01-14"
+      },
+      "outcome": "TP",
+      "ms": 645,
+      "text": "SYNTHETIC TEST\nFull Name: Mira Rao\nDate of Birth: 1980-12-26\nExpiry Date: 2022-01-14",
+      "rotation": 0
+    },
+    {
+      "case": "jpeg-1",
+      "variant": "jpeg",
+      "sha256": "7b11f76df7d5795ed5b250c16f35db296927c958ca62dccf6865be1bd188bd24",
+      "expected": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "observed": {
+        "full_name": "Alex Morgan",
+        "dob": "1981-11-25",
+        "expiry_date": "2031-02-15"
+      },
+      "outcome": "TN",
+      "ms": 541,
+      "text": "SYNTHETIC TEST\nFull Name: Alex Morgan\nExpiry Date: 2031-02-15\nDate of Birth: 1981-11-25",
+      "rotation": 0
+    },
+    {
+      "case": "jpeg-2",
+      "variant": "jpeg",
+      "sha256": "f77fb7edd164f38827a3f013261ec80302ae42937606b5c98b4025eddc3abd30",
+      "expected": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "observed": {
+        "full_name": "Jane Lee",
+        "dob": "1982-10-24",
+        "expiry_date": "2022-03-16"
+      },
+      "outcome": "TP",
+      "ms": 650,
+      "text": "SYNTHETIC TEST\nFull Name: Jane Lee\nDate of Birth: 1982-10-24\nValidUntil:2022-03-16",
+      "rotation": 0
+    },
+    {
+      "case": "jpeg-3",
+      "variant": "jpeg",
+      "sha256": "90cbe1fa060a25f7a485b036b85ebe3ea716a940be02d41ad8c9f6b72cc9d6b2",
+      "expected": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "observed": {
+        "full_name": "Omar Khan",
+        "dob": "1983-09-23",
+        "expiry_date": "2031-04-17"
+      },
+      "outcome": "TN",
+      "ms": 483,
+      "text": "SYNTHETIC TEST\nFull Name: Omar Khan\nDate of Birth: 1983-09-23\nValidUntil:2031-04-17",
+      "rotation": 0
+    },
+    {
+      "case": "jpeg-4",
+      "variant": "jpeg",
+      "sha256": "ea8c0bf530ada9866dbd652348c6964a2636a7aefb105f9f7822135bdc532944",
+      "expected": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "observed": {
+        "full_name": "Nora Bell",
+        "dob": "1984-08-22",
+        "expiry_date": "2022-05-18"
+      },
+      "outcome": "TP",
+      "ms": 716,
+      "text": "SYNTHETIC TEST\nFull Name: Nora Bell\nExpirationDate: 2022-05-18\nDate of Birth: 1984-08-22",
+      "rotation": 0
+    },
+    {
+      "case": "jpeg-5",
+      "variant": "jpeg",
+      "sha256": "f0515a9a4baca374f274f99b078cdc0b290a9ce4fb0216c572ce4e299ff7fb55",
+      "expected": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "observed": {
+        "full_name": "Jay Kumar",
+        "dob": "1985-07-21",
+        "expiry_date": "2031-06-19"
+      },
+      "outcome": "TN",
+      "ms": 429,
+      "text": "SYNTHETIC TEST\nFull Name: Jay Kumar\nDate of Birth: 1985-07-21\nExpiration Date: 2031-06-19",
+      "rotation": 0
+    },
+    {
+      "case": "jpeg-6",
+      "variant": "jpeg",
+      "sha256": "9422c6e6380b9bac08733c065e4f8d7b19dad6a88df5a903ac2ceeabeadd4915",
+      "expected": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "observed": {
+        "full_name": "Priya Roy",
+        "dob": "1986-06-20",
+        "expiry_date": "2022-07-20"
+      },
+      "outcome": "TP",
+      "ms": 565,
+      "text": "SYNTHETIC TEST\nFull Name: Priya Roy\nDate of Birth: 1986-06-20\nExpireson: 2022-07-20",
+      "rotation": 0
+    },
+    {
+      "case": "jpeg-7",
+      "variant": "jpeg",
+      "sha256": "2bf008e0c9b7a83e7fd6eaca40da5fdedf2a4922460feefef7d05da401fc4f89",
+      "expected": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "observed": {
+        "full_name": "Leo Chen",
+        "dob": "1987-05-19",
+        "expiry_date": "2031-08-21"
+      },
+      "outcome": "TN",
+      "ms": 605,
+      "text": "SYNTHETIC TEST\nFull Name: Leo Chen\nExpires on:2031-08-21\nDate of Birth: 1987-05-19",
+      "rotation": 0
+    },
+    {
+      "case": "jpeg-8",
+      "variant": "jpeg",
+      "sha256": "6b8154213dbfd7b1c4f7dba6fc4f077bac16f4833c8ce562133705ca31ac6556",
+      "expected": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "observed": {
+        "full_name": "Sara Paul",
+        "dob": "1988-04-18",
+        "expiry_date": "2022-09-22"
+      },
+      "outcome": "TP",
+      "ms": 558,
+      "text": "SYNTHETIC TEST\nFull Name: Sara Paul\nDate of Birth: 1988-04-18\nDate of Expiry: 2022-09-22",
+      "rotation": 0
+    },
+    {
+      "case": "jpeg-9",
+      "variant": "jpeg",
+      "sha256": "3c6398b272ad7a5a9397605704d1cd4458ca4241991c6496538a4a5c62919de3",
+      "expected": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "observed": {
+        "full_name": "Dan Kim",
+        "dob": "1989-03-17",
+        "expiry_date": "2031-10-23"
+      },
+      "outcome": "TN",
+      "ms": 533,
+      "text": "SYNTHETIC TEST\nFull Name: Dan Kim\nDate of Birth: 1989-03-17\nDate of Expiry: 2031-10-23",
+      "rotation": 0
+    },
+    {
+      "case": "jpeg-10",
+      "variant": "jpeg",
+      "sha256": "8da074c666438412d0e35c7aba884f542ea1ee42a85c60ffc8333734d00a1ae9",
+      "expected": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "observed": {
+        "full_name": "Asha Patel",
+        "dob": "1990-02-16",
+        "expiry_date": "2022-11-24"
+      },
+      "outcome": "TP",
+      "ms": 509,
+      "text": "SYNTHETIC TEST\nFull Name: Asha Patel\nValid through: 2022-11-24\nDate of Birth: 1990-02-16",
+      "rotation": 0
+    },
+    {
+      "case": "jpeg-11",
+      "variant": "jpeg",
+      "sha256": "9a3bb6ccbbde61f83ccc6fe30c2e38ee127434aa9e8d7bbe1dbc34ca3adedd1f",
+      "expected": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "observed": {
+        "full_name": "Ravi Sen",
+        "dob": "1991-01-15",
+        "expiry_date": "2031-12-25"
+      },
+      "outcome": "TN",
+      "ms": 482,
+      "text": "SYNTHETIC TEST\nFull Name: Ravi Sen\nDate of Birth: 1991-01-15\nValid through: 2031-12-25",
+      "rotation": 0
+    }
+  ]
+}

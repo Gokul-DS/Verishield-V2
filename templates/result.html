@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}Screening Result #{{ "%06d"|format(screening.id) }} — VeriShield{% endblock %}
-{% block page_title %}Preliminary Screening Assessment #{{ "%06d"|format(screening.id) }}{% endblock %}
+{% block page_title %}Screening #{{ "%06d"|format(screening.id) }}{% endblock %}
 
 {% block content %}
 <!-- Top Action Bar -->
@@ -11,13 +11,13 @@
             <b>Document Type:</b> {{ screening.document_type }} &bull; <b>Screened:</b> {{ screening.created_at|format_dt }} &bull; <b>SHA-256:</b> <code>{{ document.file_hash[:16] }}...</code>
         </div>
     </div>
-    <div style="display: flex; gap: 10px;">
-        <a href="{{ url_for('report.view_report', screening_id=screening.id) }}" class="btn btn-secondary btn-sm" target="_blank">
-            <span>📄 Printable Web Report</span>
-        </a>
-        <a href="{{ url_for('report.download_pdf_report', screening_id=screening.id) }}" class="btn btn-primary btn-sm">
-            <span>📥 Download PDF Report</span>
-        </a>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        {% if can("report.view_report") %}<a href="{{ url_for('report.view_report', screening_id=screening.id) }}" class="btn btn-secondary btn-sm" target="_blank">
+            <span>View report</span>
+        </a>{% endif %}
+        {% if can("report.download_pdf_report") %}<a href="{{ url_for('report.download_pdf_report', screening_id=screening.id) }}" class="btn btn-primary btn-sm">
+            <span>Download PDF</span>
+        </a>{% endif %}
         <a href="{{ url_for('dashboard.index') }}" class="btn btn-secondary btn-sm">
             <span>← Dashboard</span>
         </a>
@@ -62,7 +62,7 @@
             <div class="card-header">
                 <div class="card-title">
                     <span>🔤</span>
-                    <span>Module 1 — Automated OCR & MRZ Extraction</span>
+                    <span>Text and machine-readable zone</span>
                 </div>
                 <span class="badge badge-info">Extracted Data</span>
             </div>
@@ -71,17 +71,18 @@
                 <p role="status" class="alert {{ "alert-warning" if check.status == "WARN" else "alert-info" }}">{{ check.message }}</p>
             {% endfor %}
             {% if regions %}
-            <details style="margin:12px 0">
-                <summary style="cursor:pointer">Review {{ regions|length }} text regions and recognition confidence</summary>
-                <p>Compare each reading with the scan above. Confidence measures text recognition only.</p>
-                <ol style="max-height:240px;overflow:auto;padding-left:28px">
-                {% for region in regions %}
-                    <li style="overflow-wrap:anywhere;padding:4px">
-                        <b>{{ region.confidence }}%</b> · {{ region.text }}
-                    </li>
-                {% endfor %}
-                </ol>
-            </details>
+            <section class="readings">
+              <h3>Inspect text against the scan</h3>
+              <p class="note">Select a reading to see its source. Percentages measure OCR confidence only.</p>
+              <canvas id="crop" aria-label="Selected source image detail"></canvas>
+              <p id="selection" aria-live="polite"></p>
+              <label><input id="weak" data-limit="{{ config.OCR_CONFIDENCE_THRESHOLD }}" type="checkbox"> Below {{ config.OCR_CONFIDENCE_THRESHOLD }}% confidence</label>
+              <div class="lines">
+              {% for region in regions %}
+              <button type="button" data-box="{{region.box|tojson}}" data-score="{{region.confidence}}" aria-pressed="false"><span>{{ region.text }}</span><b>{{region.confidence}}%</b></button>
+              {% endfor %}
+              </div>
+            </section>
             {% endif %}
             <div class="table-responsive">
                 <table class="table">
@@ -294,7 +295,7 @@
             {% endif %}
         </div>
 
-        <!-- Human Reviewer Action Form -->
+        {% if can("screening.submit_human_review") %}<!-- Human Reviewer Action Form -->
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
@@ -303,7 +304,7 @@
                 </div>
             </div>
 
-            <form action="{{ url_for('screening.submit_human_review', screening_id=screening.id) }}" method="POST">
+            <form action="{{ url_for('screening.submit_human_review', screening_id=screening.id) }}" method="POST"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                 <div class="form-group">
                     <label class="form-label" for="review_status">Decision Status</label>
                     <select id="review_status" name="review_status" class="form-control" required>
@@ -323,7 +324,7 @@
                     <span>💾 Save Review Determination</span>
                 </button>
             </form>
-        </div>
+        </div>{% endif %}
 
         <!-- Integrity & Watchlist Checks -->
         <div class="card">

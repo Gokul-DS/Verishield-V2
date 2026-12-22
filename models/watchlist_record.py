@@ -1,3 +1,4 @@
+from clock_utc import utc_now
 from database import db
 from datetime import datetime
 
@@ -13,7 +14,7 @@ class WatchlistRecord(db.Model):
     reason = db.Column(db.Text, nullable=False)
     status = db.Column(db.String(20), default='ACTIVE', nullable=False)  # ACTIVE, INACTIVE
     risk_category = db.Column(db.String(50), default='HIGH', nullable=False)  # CRITICAL, HIGH, MEDIUM
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
 
     def to_dict(self):
         return {

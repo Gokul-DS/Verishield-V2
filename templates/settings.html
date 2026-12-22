@@ -49,11 +49,12 @@
             <div class="card-header">
                 <div class="card-title">
                     <span>🔑</span>
-                    <span>Update Screener Credentials</span>
+                    <span>Change browser password</span>
                 </div>
             </div>
 
-            <form action="{{ url_for('settings.index') }}" method="POST">
+            <p class="note">This changes your sign-in password only. Your vault passphrase stays the same.</p>
+            <form action="{{ url_for('settings.index') }}" method="POST"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                 <input type="hidden" name="form_type" value="password">
 
                 <div class="form-group">
@@ -155,7 +156,7 @@
                             <td style="font-size: 11px;">{{ w.reason }}</td>
                             <td><span class="badge badge-fail">{{ w.risk_category }}</span></td>
                             <td>
-                                <form action="{{ url_for('settings.delete_watchlist', record_id=w.id) }}" method="POST" onsubmit="return confirm('Remove {{ w.document_number }} from watchlist?');">
+                                <form action="{{ url_for('settings.delete_watchlist', record_id=w.id) }}" method="POST" onsubmit="return confirm('Remove {{ w.document_number }} from watchlist?');"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-secondary btn-sm" style="color: #dc2626; padding: 2px 6px;">🗑️</button>
                                 </form>
                             </td>
@@ -166,7 +167,7 @@
             </div>
 
             <!-- Add Watchlist Form -->
-            <form action="{{ url_for('settings.index') }}" method="POST" style="background-color: #f8fafc; padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <form action="{{ url_for('settings.index') }}" method="POST" style="background-color: #f8fafc; padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                 <input type="hidden" name="form_type" value="add_watchlist">
                 <div style="font-weight: 600; font-size: 12px; margin-bottom: 8px;">Add New Demo Watchlist Entry:</div>
                 

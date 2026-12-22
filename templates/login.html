@@ -6,57 +6,23 @@
 <div style="max-width: 960px; margin: 40px auto;">
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; background-color: var(--card-bg); border-radius: var(--radius-lg); border: 1px solid var(--border-color); box-shadow: var(--shadow-md); overflow: hidden;">
         
-        <!-- Left Hero Column -->
-        <div style="background-color: var(--sidebar-bg); color: #ffffff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
-                    <span style="font-size: 32px;">🛡️</span>
-                    <div>
-                        <h1 style="font-size: 24px; font-weight: 700; color: #ffffff; letter-spacing: 0.5px;">{{ app_name }}</h1>
-                        <p style="font-size: 12px; color: #94a3b8;">{{ app_tagline }}</p>
-                    </div>
-                </div>
-
-                <p style="color: #cbd5e1; font-size: 13px; line-height: 1.6; margin-bottom: 32px;">
-                    An intelligent preliminary screening platform engineered for border checkpoints and verification desks to highlight tampering indicators, OCR inconsistencies, and identity risk factors.
-                </p>
-
-                <div style="display: flex; flex-direction: column; gap: 14px;">
-                    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #e2e8f0;">
-                        <span style="color: #38bdf8;">✓</span> <span>Automated OCR & ICAO 9303 MRZ Engine</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #e2e8f0;">
-                        <span style="color: #38bdf8;">✓</span> <span>Multi-Check Image Forensics & ELA Compression</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #e2e8f0;">
-                        <span style="color: #38bdf8;">✓</span> <span>Portrait Detection & Manual Review</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #e2e8f0;">
-                        <span style="color: #38bdf8;">✓</span> <span>Transparent Rule-Based Preliminary Risk Score</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #e2e8f0;">
-                        <span style="color: #38bdf8;">✓</span> <span>Review History & PDF Reports</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Mandatory Disclaimer -->
-            <div style="margin-top: 36px; padding: 14px; background-color: rgba(255, 255, 255, 0.05); border-radius: var(--radius-sm); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 11px; color: #94a3b8;">
-                <b style="color: #f1f5f9;">Preliminary Screening Notice:</b> Official identity verification remains the strict responsibility of authorized human personnel.
-            </div>
-        </div>
-
+        <section class="welcome">
+            <span class="brand-icon">VS</span>
+            <h1>VeriShield</h1>
+            <p>Review document text alongside the original scan and record your findings.</p>
+            <p>Use synthetic samples only. Screening cannot establish identity or authenticity.</p>
+        </section>
         <!-- Right Sign In Form -->
-        <div style="padding: 48px; display: flex; flex-direction: column; justify-content: center;">
+        <div style="padding: clamp(18px,4vw,48px); display: flex; flex-direction: column; justify-content: center;">
             <div style="margin-bottom: 28px;">
-                <h2 style="font-size: 20px; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">Authorized Screener Access</h2>
+                <h2 style="font-size: 20px; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">Sign in</h2>
                 <p style="font-size: 13px; color: var(--text-muted);">Sign in to access document intake and forensic screening tools.</p>
             </div>
 
-            <form action="{{ url_for('auth.login') }}" method="POST">
+            <form action="{{ url_for('auth.login') }}" method="POST"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                 <div class="form-group">
                     <label class="form-label" for="username">Username or Email</label>
-                    <input type="text" id="username" name="username" class="form-control" placeholder="admin or email" required autofocus {% if demo_mode %}value="admin"{% endif %}>
+                    <input type="text" id="username" name="username" class="form-control" placeholder="Username or email" required autofocus {% if demo_mode %}value="admin"{% endif %}>
                 </div>
 
                 <div class="form-group">
@@ -75,7 +41,7 @@
                 <b>Demo Evaluator Account:</b><br/>
                 Username: <code style="color: var(--primary-color);">admin</code> &bull; Password: <code style="color: var(--primary-color);">admin123</code>
             </div>{% else %}
-<p>Live mode · Sign in with the password you set at first launch.</p>
+<p>Sign in with your workspace account. Keep the vault passphrase private.</p>
 {% endif %}
 
         </div>

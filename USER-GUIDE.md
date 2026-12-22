@@ -1,0 +1,43 @@
+# VeriShield 2.6 • Operator guide
+
+## Start on Windows
+
+Use synthetic records on a private Windows x64 computer with Python 3.12 and the Python launcher. Back up existing closed vaults before upgrading. New team tables are added on first open. For evaluation, create a new profile.
+
+Choose one installation method.
+
+- Portable ZIP — Extract All into a new folder in your user account. Open the VeriShield folder.
+- Optional unsigned Windows installer — Installs the application files under %LOCALAPPDATA%\VeriShield-2.6. It will not overwrite an existing installation. The executable has been cross-compiled but not tested on Windows. Use the ZIP if the executable is blocked. Do not disable Windows protections.
+
+Double-click Start-VeriShield.bat. First use needs internet to install dependencies. Keep the console open. Use Create-Shortcut.bat if you want a desktop shortcut. This is a local browser application and requires Python even after installation.
+
+Choose C to create a profile. Enter the name and a vault passphrase of at least 12 characters, confirm it, then set a separate administrator password. Input is hidden. Use O to open an existing profile. There is no password recovery. Keep the vault passphrase with the owner.
+
+The browser opens a local address with a different port each time. Use the URL printed in the console. The profile name is the administrator username. Other members sign in with their own credentials after the administrator opens the workspace.
+
+## Assign work
+
+In Team and retention, the administrator can add a member, change their role, disable them or restore access. Give the initial password privately. The member should change it in Settings. Changing a role or disabling a member ends their active sessions on the next request. Changing a browser password does not rotate the vault passphrase.
+
+| Capability | Operator | Reviewer | Administrator |
+| --- | --- | --- | --- |
+| Read all shared scans, evidence, history and results | Yes | Yes | Yes |
+| Submit a scan | Yes | No | Yes |
+| Record a decision, open a printable report or export PDF | No | Yes | Yes |
+| Manage accounts, inspect audit log, delete records | No | No | Yes |
+
+Use separate browser profiles or sign out between users on one workstation. Different tabs in one browser profile share a login. The app processes one request at a time. Do not expose it on a network. Separate vaults are needed if two groups must not see each other's documents. The app cannot prevent copies of information visible on screen.
+
+## Run a practice review
+
+1. Select New screening, choose samples/expired.png and leave optional claims empty. The test page is incomplete. Expect manual review, an expired date and no overall score.
+2. Select a text reading to see its source. Check the printed dates and names. Recognition confidence does not prove authenticity. A warning is a reason to inspect the source.
+3. Sign in as a reviewer. Open the case from History. Record a decision and factual notes, then save. Download a PDF only if needed. Downloads are outside the encrypted workspace.
+4. Try samples/blank.png. The app should reject it without creating a record.
+5. To hand off the workstation, sign out. For a full lock, close all tabs and press Ctrl+C in the console. Closing the browser alone leaves the profile open in memory.
+
+## Clean up and uninstall
+
+History allows an administrator to delete one case. Team and retention previews reviewed or cleared cases older than 30, 60, 90, 180 or 365 days since upload. The default preview is 90 days. Saving the window alone does not delete data. Check the listed IDs and type DELETE only when ready. A changed preview must be refreshed. Pending cases are excluded. Shared files are retained until the last linked record is removed. Audit entries, previously exported files and backups remain.
+
+Check the console for cleanup warnings. A locked temporary file can require manual cleanup after shutdown. Close the program before removing the installation folder and optional shortcut. Vaults in %USERPROFILE%\.verishield-profiles are separate. Preserve a backup. This release has no automatic uninstaller.

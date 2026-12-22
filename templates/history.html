@@ -10,7 +10,7 @@
             <span>🕒</span>
             <span>Screening Records & Audit Search</span>
         </div>
-        <a href="{{ url_for('screening.new_screening') }}" class="btn btn-primary btn-sm">➕ New Screening</a>
+        {% if can("screening.new_screening") %}<a href="{{ url_for('screening.new_screening') }}" class="btn btn-primary btn-sm">➕ New Screening</a>{% endif %}
     </div>
 
     <!-- Filter & Search Bar -->
@@ -103,14 +103,14 @@
                             <a href="{{ url_for('screening.screening_result', screening_id=s.id) }}" class="btn btn-secondary btn-sm" title="View Result">
                                 View
                             </a>
-                            <a href="{{ url_for('report.download_pdf_report', screening_id=s.id) }}" class="btn btn-secondary btn-sm" title="Download PDF Report">
+                            {% if can("report.download_pdf_report") %}<a href="{{ url_for('report.download_pdf_report', screening_id=s.id) }}" class="btn btn-secondary btn-sm" title="Download PDF Report">
                                 📥 PDF
-                            </a>
-                            <form action="{{ url_for('history.delete_screening', screening_id=s.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete screening record #{{ s.id }}?');" style="display: inline;">
+                            </a>{% endif %}
+                            {% if can("history.delete_screening") %}<form action="{{ url_for('history.delete_screening', screening_id=s.id) }}" method="POST" onsubmit="return confirm('Delete screening #{{ s.id }} and its unshared files? The audit log and downloaded PDFs will remain.');" style="display: inline;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                                 <button type="submit" class="btn btn-secondary btn-sm" style="color: #dc2626;" title="Delete Record">
                                     🗑️
                                 </button>
-                            </form>
+                            </form>{% endif %}
                         </div>
                     </td>
                 </tr>

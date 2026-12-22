@@ -10,7 +10,7 @@
             <p class="page-subtitle">Enter candidate identity information and upload the identity document for preliminary screening.</p>
         </div>
 
-        <form id="screeningForm" action="{{ url_for('screening') }}" method="POST" enctype="multipart/form-data">
+        <form id="screeningForm" action="{{ url_for('screening') }}" method="POST" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
             <input type="hidden" name="use_demo_sample" id="use_demo_sample" value="false">
             
             <div class="screening-layout">

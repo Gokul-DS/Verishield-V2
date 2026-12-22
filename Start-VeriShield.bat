@@ -23,8 +23,8 @@ if errorlevel 1 goto failed
 if errorlevel 1 goto failed
 copy /y requirements.txt .venv\installed.txt >nul
 :run
-echo Sign in as admin. On first launch, type your new password twice. Typing is hidden.
-"%PY%" app.py
+echo Open or create a private profile. Password input is hidden.
+"%PY%" desktop.py
 if errorlevel 1 goto failed
 exit /b 0
 :needpython

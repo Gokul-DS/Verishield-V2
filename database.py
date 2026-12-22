@@ -23,8 +23,17 @@ def init_db(app):
         from models.audit_log import AuditLog
         from models.watchlist_record import WatchlistRecord
 
+        from services.access import Membership, Policy
+        from services.retention import drain
+        import vault
+        from services.private_files import Asset
+        vault.attach(app, db)
         db.create_all()
+        if drain():
+            app.logger.warning('Local file cleanup pending. Close locked files and restart.')
         seed_initial_data(app)
+        if vault.active:
+            vault.checkpoint(vault.active)
 
 
 def seed_initial_data(app):

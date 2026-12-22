@@ -1,3 +1,4 @@
+from clock_utc import utc_now
 from database import db
 from datetime import datetime
 
@@ -13,7 +14,7 @@ class AuditLog(db.Model):
     screening_id = db.Column(db.Integer, db.ForeignKey('screenings.id', ondelete='SET NULL'), nullable=True, index=True)
     ip_address = db.Column(db.String(50), nullable=True)
     details = db.Column(db.Text, nullable=True)
-    timestamp = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
+    timestamp = db.Column(db.DateTime, default=utc_now, nullable=False, index=True)
 
     def to_dict(self):
         return {

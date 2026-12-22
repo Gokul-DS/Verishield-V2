@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Workspace access · VeriShield{% endblock %}
+{% block page_title %}Team and retention{% endblock %}
+{% macro token() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
+{% block content %}
+<section class="card team-panel">
+<h2>Workspace access</h2>
+<p>Everyone on this team can see every screening and original image in this profile. Operators upload scans. Reviewers record decisions and export reports.</p>
+<form method="post" class="team-row">
+{{ token() }}<input type="hidden" name="action" value="add">
+<label>Username<input class="form-control" name="name" required minlength="2" maxlength="32" pattern="[a-zA-Z][a-zA-Z0-9_\-]{1,31}" autocomplete="off"></label>
+<label>Initial password<input type="password" name="password" class="form-control" minlength="12" maxlength="128" required autocomplete="new-password" placeholder="At least 12 characters"></label>
+<label>Role<select name="role" class="form-control"><option value="operator">Operator</option><option value="reviewer">Reviewer</option></select></label>
+<button class="btn btn-primary">Add member</button>
+</form>
+{% for user,member in members %}
+<form method="post" class="team-row">
+{{ token() }}<input type="hidden" name="uid" value="{{ user.id }}">
+<strong>{{ user.username }}</strong><span>{{ 'Active' if member.enabled else 'Disabled' }}</span>
+<select class="form-control" name="role" aria-label="Role for {{ user.username }}">
+{% for r in ['operator','reviewer'] %}<option value="{{ r }}" {% if user.role==r %}selected{% endif %}>{{ r|title }}</option>{% endfor %}
+</select>
+<button class="btn btn-secondary" name="action" value="role">Save role</button>
+<button class="btn btn-secondary" name="action" value="{{ 'disable' if member.enabled else 'enable' }}">{{ 'Disable' if member.enabled else 'Enable' }}</button>
+</form>
+{% else %}<p>No additional members. Only the administrator has access.</p>{% endfor %}
+</section>
+<section class="card team-panel">
+<h2>Retention preview</h2>
+<p>Only reviewed or cleared records older than the selected age are eligible. Pending cases stay open. Nothing is removed automatically.</p>
+<form method="post" class="team-row">{{ token() }}
+<label>Age since upload<select class="form-control" name="days">{% for d in windows %}<option value="{{ d }}" {% if days==d %}selected{% endif %}>{{ d }} days</option>{% endfor %}</select></label>
+<button class="btn btn-secondary" name="action" value="window">Save and preview</button></form>
+<h3>{{ rows|length }} eligible • older than {{ days }} days</h3>
+{% if rows %}
+<div class="table-responsive"><table class="table"><thead><tr><th>Screening</th><th>Created (UTC)</th><th>Status</th></tr></thead><tbody>
+{% for item in rows %}<tr><td>#{{item.id}}</td><td>{{item.created_at|format_dt}}</td><td>{{item.status}}</td></tr>{% endfor %}
+</tbody></table></div>
+<p>Deletion removes the listed cases and unshared files. Audit entries, downloaded PDFs and backups remain.</p>
+<form method="post" class="team-row">{{ token() }}<input type="hidden" name="stamp" value="{{stamp}}">
+<label>Type DELETE to confirm<input class="form-control" name="confirm" pattern="DELETE" autocomplete="off" required></label>
+<button class="btn btn-primary" style="background:#a33232" name="action" value="purge">Delete {{rows|length}} records</button></form>
+{% endif %}
+</section>
+{% endblock %}

@@ -1,3 +1,4 @@
+import vault
 import os
 from datetime import datetime, timezone
 from flask import Flask, render_template, redirect, url_for, session, request
@@ -13,12 +14,19 @@ def create_app(config_class=Config):
 
     # Initialize Database & seed data
     init_db(app)
+    from services.local_privacy import install
+    install(app)
 
     # Register Blueprints
     from routes import (
         auth_bp, dashboard_bp, screening_bp, history_bp,
         report_bp, audit_bp, settings_bp, api_bp, demo_bp, info_bp
     )
+    from services.access import can
+    from routes.team_routes import team_bp
+    app.jinja_env.globals['can'] = can
+    if not app.config['DEMO_MODE']:
+        app.register_blueprint(team_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(screening_bp)
@@ -76,6 +84,7 @@ def create_app(config_class=Config):
             'current_time_str': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
             'is_logged_in': 'user_id' in session,
             'current_user': user,
+            'private_profile': vault.active is not None,
             'demo_mode': app.config['DEMO_MODE']
         }
 
@@ -101,6 +110,9 @@ def create_app(config_class=Config):
 
     return app
 
+
+if __name__ == '__main__' and not Config.DEMO_MODE:
+    raise SystemExit('Use desktop.py or Start-VeriShield.bat to open a private workspace.')
 
 app = create_app()
 
