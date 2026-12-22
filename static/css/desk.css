@@ -73,3 +73,7 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif}
   outline:3px solid #12806b;
   outline-offset:3px;
 }
+.review-trail { margin-bottom:20px; overflow-wrap:anywhere; }
+.review-trail ol { padding:0; list-style:none; }
+.review-trail li { margin-top:14px; padding:4px 0 4px 14px; border-left:3px solid #12806b; }
+.review-trail small { display:block; margin-top:6px; color:var(--text-muted); }

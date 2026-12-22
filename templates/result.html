@@ -317,14 +317,32 @@
 
                 <div class="form-group">
                     <label class="form-label" for="reviewer_notes">Officer / Reviewer Notes</label>
-                    <textarea id="reviewer_notes" name="reviewer_notes" class="form-control" rows="3" placeholder="Add manual inspection observations, physical security check notes, or secondary referral rationales...">{{ screening.reviewer_notes or '' }}</textarea>
+                    <textarea id="reviewer_notes" maxlength="4000" name="reviewer_notes" class="form-control" rows="3" placeholder="Add manual inspection observations, physical security check notes, or secondary referral rationales...">{{ screening.reviewer_notes or '' }}</textarea>
                 </div>
 
+                <input type="hidden" name="revision" value="{{ review_revision }}">
                 <button type="submit" class="btn btn-primary" style="width: 100%;">
                     <span>💾 Save Review Determination</span>
                 </button>
             </form>
-        </div>{% endif %}
+        </div>
+        <section class="desk review-trail" aria-label="Decision history">
+            <div class="intro">
+                <h2>Decision history</h2>
+                <a href="{{ url_for('history.queue') }}">Review queue</a>
+            </div>
+            <p class="note">Latest 10 saved decisions, newest first. Only the current notes are retained here.</p>
+            <ol>
+            {% for event in decisions %}
+                <li>
+                    <strong>{{ event.details }}</strong>
+                    <small>{{ event.username }} · {{ event.timestamp.strftime('%Y-%m-%d %H:%M:%S') }} UTC · {{ 'API' if event.action.endswith('(API)') else 'Form' }}</small>
+                </li>
+            {% else %}
+                <li>No review decisions recorded yet.</li>
+            {% endfor %}
+            </ol>
+        </section>{% endif %}
 
         <!-- Integrity & Watchlist Checks -->
         <div class="card">

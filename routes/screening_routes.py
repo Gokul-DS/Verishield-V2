@@ -1,4 +1,5 @@
-from clock_utc import utc_now
+from services.reviews import ReviewError, revision, save_review, timeline
+from services.access import can
 from flask import abort
 from pathlib import Path
 import json
@@ -6,7 +7,7 @@ from datetime import datetime
 from flask import current_app
 from flask import (
     Blueprint, render_template, request, redirect, url_for,
-    flash, session, send_from_directory
+    flash, send_from_directory
 )
 from config import Config
 from database import db
@@ -85,6 +86,8 @@ def screening_result(screening_id):
     return render_template(
         'result.html',
         screening=screening,
+        review_revision=revision(screening),
+        decisions=timeline(screening) if can("screening.submit_human_review") else [],
         document=document,
         extracted_data=extracted_data,
         validations=screening.validation_results,
@@ -98,19 +101,14 @@ def screening_result(screening_id):
 def submit_human_review(screening_id):
     """Updates human reviewer decision and notes."""
     screening = db.get_or_404(Screening, screening_id)
-    new_status = request.form.get('review_status', 'Reviewed')
-    notes = request.form.get('reviewer_notes', '').strip()
-
-    valid_statuses = ['Pending Review', 'Reviewed', 'Requires Manual Verification', 'Cleared After Review']
-    if new_status in valid_statuses:
-        screening.status = new_status
-        screening.reviewer_notes = notes
-        screening.reviewed_at = utc_now()
-        screening.reviewed_by = session.get('username', 'Officer')
-        db.session.commit()
-
-        log_action('Review Decision Added', screening_id=screening.id, details=f"Status set to '{new_status}' with notes.")
-        flash('Human review determination saved successfully.', 'success')
+    try:
+        save_review(screening, request.form.get("review_status"),
+                    request.form.get("reviewer_notes", ""),
+                    request.form.get("revision", ""))
+    except ReviewError as exc:
+        flash(str(exc), "warning")
+    else:
+        flash("Review saved.", "success")
 
     return redirect(url_for('screening.screening_result', screening_id=screening.id))
 

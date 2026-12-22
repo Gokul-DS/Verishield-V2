@@ -1,4 +1,4 @@
-from clock_utc import utc_now
+from services.reviews import ReviewError, revision, save_review
 from datetime import datetime
 from flask import current_app
 from flask import Blueprint, request, jsonify, session
@@ -8,7 +8,6 @@ from models.screening import Screening
 from models.watchlist_record import WatchlistRecord
 from services.ocr_service import OcrError
 from services.screening_service import screen_upload
-from services.audit_service import log_action
 
 api_bp = Blueprint('api', __name__, url_prefix='/api')
 
@@ -59,6 +58,7 @@ def get_screening(screening_id):
         'status': 'success',
         'data': {
             'screening': screening.to_dict(),
+            'revision': revision(screening),
             'document': document.to_dict() if document else None,
             'validations': validations,
             'forensics': forensics,
@@ -85,21 +85,17 @@ def api_review(screening_id):
     if not screening:
         return jsonify({'status': 'error', 'message': 'Screening not found'}), 404
 
-    payload = request.get_json() or {}
-    new_status = payload.get('status', 'Reviewed')
-    notes = payload.get('notes', '')
-
-    valid_statuses = ['Pending Review', 'Reviewed', 'Requires Manual Verification', 'Cleared After Review']
-    if new_status in valid_statuses:
-        screening.status = new_status
-        screening.reviewer_notes = notes
-        screening.reviewed_at = utc_now()
-        screening.reviewed_by = session.get('username', 'API Officer')
-        db.session.commit()
-        log_action('Review Decision Added (API)', screening_id=screening.id, details=f"Status set to {new_status}")
-        return jsonify({'status': 'success', 'message': f"Screening #{screening_id} status updated to '{new_status}'."})
-
-    return jsonify({'status': 'error', 'message': 'Invalid review status value.'}), 400
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify(status="error", message="Expected a JSON object."), 400
+    try:
+        save_review(screening, payload.get("status"),
+                    payload.get("notes", screening.reviewer_notes or ""),
+                    payload.get("revision", revision(screening)), api=True)
+    except ReviewError as exc:
+        return jsonify(status="error", message=str(exc)), exc.code
+    return jsonify(status="success", revision=revision(screening),
+                   message=f"Screening #{screening_id} status updated to '{screening.status}'.")
 
 
 @api_bp.route('/watchlist', methods=['GET'])

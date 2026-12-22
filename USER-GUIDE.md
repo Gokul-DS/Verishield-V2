@@ -49,3 +49,13 @@ After saving a decision, open Review queue again to refresh the list. Reviewed a
 History allows an administrator to delete one case. Team and retention previews reviewed or cleared cases older than 30, 60, 90, 180 or 365 days since upload. The default preview is 90 days. Saving the window alone does not delete data. Check the listed IDs and type DELETE only when ready. A changed preview must be refreshed. Pending cases are excluded. Shared files are retained until the last linked record is removed. Audit entries, previously exported files and backups remain.
 
 Check the console for cleanup warnings. A locked temporary file can require manual cleanup after shutdown. Close the program before removing the installation folder and optional shortcut. Vaults in %USERPROFILE%\.verishield-profiles are separate. Preserve a backup. This release has no automatic uninstaller.
+
+## Check decision history
+
+Reviewers and administrators can open a result and scroll below the review form to see the latest ten saved decisions for that case. Each new entry records the previous and new status, account, UTC time and submission channel. Changes to notes are labelled without copying the text into the log. Earlier entries may show only the destination status. The timeline uses local audit records and does not provide an independent or tamper-proof record.
+
+A saved decision and its audit entry share one database transaction. If an older tab submits a stale decision, VeriShield reloads the current case with a warning. Unsaved text is discarded. Read the latest decision and re-enter any relevant observations before resubmitting. Review notes are limited to 4,000 characters.
+
+### API clients
+
+Read `data.revision` from `GET /api/screening/{id}` and send it as `revision` with an explicit `status` in the JSON body of `POST /api/review/{id}`. On HTTP 409, fetch the case again for human review. Omitting the revision retains compatibility with older clients but cannot detect a stale client copy. Omitting `notes` preserves the current text. An empty string clears it. Invalid payloads return HTTP 400. A failed database save returns HTTP 503.
