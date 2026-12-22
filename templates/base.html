@@ -8,6 +8,7 @@
     {% block extra_css %}{% endblock %}
 <link rel="stylesheet" href="/static/css/desk.css"></head>
 <body>
+    {% if is_logged_in %}<a class="skip-main" href="#main-content">Skip to content</a>{% endif %}
     <div class="app-container">
         {% if is_logged_in %}
         <!-- Sidebar Navigation -->
@@ -20,7 +21,7 @@
                 </div>
             </div>
 
-            <nav class="sidebar-nav">
+            <nav class="sidebar-nav" aria-label="Workspace">
                 <a href="{{ url_for('dashboard.index') }}" class="nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
                     <span class="nav-icon">📊</span>
                     <span>Dashboard</span>
@@ -58,7 +59,7 @@
                     <span class="nav-icon">🚪</span>
                     <span>Sign Out</span>
                 </button></form>
-                <div style="margin-top: 12px; font-size: 10px; color: #475569;">
+                <div style="margin-top: 12px; font-size: 12px; color: #bcd5d5;">
                     VeriShield v{{ version }}<br/>Preliminary Screening Only
                 </div>
             </div>
@@ -90,7 +91,7 @@
             {% endif %}
 
             <!-- Main Content Container -->
-            <main class="content-body">
+            <main id="main-content" class="content-body" tabindex="-1">
                 <!-- Flash Notification Messages -->
                 {% with messages = get_flashed_messages(with_categories=true) %}
                     {% if messages %}

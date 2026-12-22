@@ -152,11 +152,35 @@ def exercise(browser, base):
     expect(admin.locator(".owner-card")).to_contain_text("Unassigned")
     member.reload()
     expect(member.locator(".case")).to_have_count(0)
+    admin.get_by_text("Case events", exact=True).click()
+    expect(admin.locator("#case_id")).to_have_value("2")
+    expect(admin.locator("tbody")).to_contain_text("Review assigned")
+    admin.select_option("#action", "Review assigned")
+    admin.get_by_role("button", name="Filter", exact=True).click()
+    expect(admin.locator("tbody tr")).to_have_count(1)
+    assert admin.url == base + "/audit"
+    for path in ("/history", "/audit"):
+        admin.goto(base + path)
+        for width in (320, 390, 540, 768, 1024, 1366):
+            admin.set_viewport_size({"width": width, "height": 820})
+            check_width(admin)
+    admin.goto(base + "/history")
+    admin.fill("#search", "Practice Applicant")
+    admin.locator("#search").press("Enter")
+    expect(admin.locator("tbody tr")).to_have_count(12)
+    admin.locator(".browse-pages button", has_text="Next").click()
+    expect(admin.locator("tbody tr")).to_have_count(4)
+    expect(admin.locator("#search")).to_have_value("Practice Applicant")
+    assert admin.url == base + "/history"
+    admin.fill("#search", "#000001")
+    admin.get_by_role("button", name="Filter", exact=True).click()
+    expect(admin.locator("tbody tr")).to_have_count(1)
+    expect(admin.locator("tbody")).to_contain_text("#000001")
     assert not errors, errors
-    print("PASS two signed-in users, seven widths, pagination, claim, stale tab, decision, release, filtered next and back, admin assignment and summary")
+    print("PASS two signed-in users, seven widths, pagination, claim, stale tab, decision, release, filtered next and back, admin assignment, workload, history and audit")
 
 
-def run():
+def run(scenario=exercise):
     with tempfile.TemporaryDirectory() as tmp, vault.profile(
         Path(tmp) / "profiles", "admin", secrets.token_urlsafe(20), True
     ):
@@ -176,7 +200,7 @@ def run():
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
                 try:
-                    exercise(browser, f"http://127.0.0.1:{server.server_port}")
+                    scenario(browser, f"http://127.0.0.1:{server.server_port}")
                 finally:
                     browser.close()
         finally:

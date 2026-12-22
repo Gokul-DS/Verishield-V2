@@ -18,6 +18,9 @@
         {% if can("report.download_pdf_report") %}<a href="{{ url_for('report.download_pdf_report', screening_id=screening.id) }}" class="btn btn-primary btn-sm">
             <span>Download PDF</span>
         </a>{% endif %}
+        {% if can("audit.index") %}
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('audit.index', case_id=screening.id) }}">Case events</a>
+        {% endif %}
         {% if queue_args %}
         <a class="btn btn-secondary btn-sm" href="{{ url_for('history.queue', **queue_args) }}">← Back to queue</a>
         {% else %}

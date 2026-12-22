@@ -80,3 +80,11 @@ A saved decision and its audit entry share one database transaction. If an older
 ### API clients
 
 Read the owner in `data.assigned_to` (null when free). Treat revisions as opaque strings. Read `data.revision` from `GET /api/screening/{id}` and send it as `revision` with an explicit `status` in the JSON body of `POST /api/review/{id}`. On HTTP 409, fetch the case again for human review. Omitting the revision retains compatibility with older clients but cannot detect a stale client copy. Omitting `notes` preserves the current text. An empty string clears it. Invalid payloads return HTTP 400. A failed database save returns HTTP 503.
+
+## Find prior work
+
+Use **History** to search by name, document number or case ID. Enter a leading # for an exact ID, such as #000101. An unprefixed number also searches within names and document numbers. Percent and underscore are literal characters. Start and end dates include the full UTC day. History uses the original screening date.
+
+Administrators can choose **Case events** on a result to see linked audit events, then narrow the list by action or date. The action list comes from the recorded data. Audit dates refer to event times. Deleting a screening detaches its event links, so the case filter cannot reconstruct deleted case histories. The audit log is a local operational record without independent tamper protection.
+
+Search and pagination forms send terms in the request body. Old links with query parameters still work. Avoid putting private text in bookmarked URLs. Search terms remain visible in the form and results while open. A browser may ask to resubmit when refreshing a search. Use **Reset** to return to the full list. Use synthetic examples only.

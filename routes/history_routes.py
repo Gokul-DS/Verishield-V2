@@ -1,6 +1,9 @@
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for, abort
 
 from database import db
+from services.record_filters import (
+    FilterError, inputs, date_range, literal_search, page_of, record_id,
+)
 from models.screening import Screening
 from routes.auth_routes import login_required
 from services.review_queue import ReviewQueue, options, context
@@ -9,53 +12,40 @@ from services.assignments import Assignment, AssignmentError, change
 history_bp = Blueprint("history", __name__)
 
 
-@history_bp.route("/history")
+@history_bp.route("/history", methods=["GET", "POST"])
 @login_required
 def index():
-    """Screening history with search and multi-criteria filtering."""
-    search = request.args.get("search", "").strip()
-    doc_type = request.args.get("doc_type", "").strip()
-    risk_level = request.args.get("risk_level", "").strip()
-    status = request.args.get("status", "").strip()
-
+    """Search the local workspace without putting new search terms in URLs."""
+    data = inputs()
+    filters = {key: data.get(key, "").strip() for key in (
+        "search", "doc_type", "risk_level", "status", "start", "end"
+    )}
     query = Screening.query
-
-    if search:
-        search_fmt = f"%{search}%"
-        if search.isdigit():
-            query = query.filter(
-                (Screening.id == int(search))
-                | (Screening.full_name.ilike(search_fmt))
-                | (Screening.document_number.ilike(search_fmt))
-            )
-        else:
-            query = query.filter(
-                (Screening.full_name.ilike(search_fmt))
-                | (Screening.document_number.ilike(search_fmt))
-            )
-
-    if doc_type:
-        query = query.filter(Screening.document_type == doc_type)
-
-    if risk_level in ["LOW", "MEDIUM", "HIGH", "UNRATED"]:
-        query = query.filter(Screening.risk_level == risk_level)
-
-    if status:
-        query = query.filter(Screening.status == status)
-
-    page = request.args.get("page", 1, type=int)
-    screenings_pagination = query.order_by(Screening.id.desc()).paginate(
-        page=page, per_page=12, error_out=False
-    )
-
+    error = None
+    results = None
+    try:
+        term = filters["search"]
+        if term:
+            match = literal_search((Screening.full_name, Screening.document_number), term)
+            number = record_id(term)
+            if number is not None:
+                # A leading # requests an exact case instead of a partial number match.
+                exact = Screening.id == number
+                match = exact if term.startswith("#") else (exact | match)
+            query = query.filter(match)
+        for key, column in (("doc_type", Screening.document_type),
+                            ("risk_level", Screening.risk_level), ("status", Screening.status)):
+            if filters[key]:
+                query = query.filter(column == filters[key])
+        query = date_range(query, Screening.created_at, filters)
+        results = page_of(query.order_by(Screening.id.desc()), data, 12)
+    except FilterError as exc:
+        error = str(exc)
     return render_template(
-        "history.html",
-        pagination=screenings_pagination,
-        search=search,
-        selected_doc_type=doc_type,
-        selected_risk=risk_level,
-        selected_status=status,
-    )
+        "history.html", pagination=results, filters=filters, error=error,
+        search=filters["search"][:200], selected_doc_type=filters["doc_type"],
+        selected_risk=filters["risk_level"], selected_status=filters["status"],
+    ), 400 if error else 200
 
 
 @history_bp.route("/history/delete/<int:screening_id>", methods=["POST"])

@@ -1,0 +1,28 @@
+{% macro dates(filters) %}
+<label class="form-label" for="start">From (UTC)
+    <input id="start" class="form-control" type="date" name="start" value="{{ filters.start|truncate(10, true, '', 0) }}">
+</label>
+<label class="form-label" for="end">Through (UTC)
+    <input id="end" class="form-control" type="date" name="end" value="{{ filters.end|truncate(10, true, '', 0) }}">
+</label>
+{% endmacro %}
+
+{% macro pages(pagination, filters, path) %}
+<nav class="browse-pages" aria-label="Results pages">
+    <span>Showing {{ pagination.first }}–{{ pagination.last }} of {{ pagination.total }} · Page {{ pagination.page }} of {{ pagination.pages }}</span>
+    {% if pagination.pages > 1 %}
+    <form method="post" action="{{ path }}" autocomplete="off">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        {% for key, value in filters.items() %}
+            {% if value %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}
+        {% endfor %}
+        {% if pagination.has_prev %}
+            <button class="btn btn-secondary btn-sm" name="page" value="{{ pagination.prev_num }}">← Previous</button>
+        {% endif %}
+        {% if pagination.has_next %}
+            <button class="btn btn-secondary btn-sm" name="page" value="{{ pagination.next_num }}">Next →</button>
+        {% endif %}
+    </form>
+    {% endif %}
+</nav>
+{% endmacro %}

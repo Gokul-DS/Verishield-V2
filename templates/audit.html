@@ -1,23 +1,25 @@
 {% extends "base.html" %}
 
 {% block title %}System Audit Trail — VeriShield{% endblock %}
-{% block page_title %}System Event & Security Audit Trail{% endblock %}
+{% block page_title %}Audit log{% endblock %}
 
 {% block content %}
+{% from "_browse.html" import dates, pages with context %}
 <div class="card">
     <div class="card-header">
         <div class="card-title">
             <span>🛡️</span>
-            <span>Immutable Action Log & Compliance Audit</span>
+            <span>Local audit events</span>
         </div>
     </div>
 
     <!-- Filter Bar -->
-    <form method="GET" action="{{ url_for('audit.index') }}" style="margin-bottom: 20px;">
-        <div style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 12px; align-items: end;">
+    <p class="note">This local log is not tamper-proof. The case filter shows linked events only. Deleted cases lose their case links. Dates include both endpoints in UTC.</p>
+    <form class="browse-filters" method="post" autocomplete="off" action="{{ url_for('audit.index') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
             <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label" for="search">Search Details / Officer</label>
-                <input type="text" id="search" name="search" class="form-control" placeholder="Search by officer name, action, or details..." value="{{ search }}">
+                <label class="form-label" for="search">Search events</label>
+                <input type="search" maxlength="200" id="search" spellcheck="false" name="search" class="form-control" placeholder="User, action or details" value="{{ search }}">
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
@@ -30,32 +32,37 @@
                 </select>
             </div>
 
-            <div style="display: flex; gap: 6px;">
-                <button type="submit" class="btn btn-primary" style="height: 38px;">Filter</button>
-                <a href="{{ url_for('audit.index') }}" class="btn btn-secondary" style="height: 38px;">Reset</a>
-            </div>
+        <label class="form-label" for="case_id">Case ID
+            <input id="case_id" name="case_id" class="form-control" maxlength="33" value="{{ filters.case_id[:33] }}" placeholder="#000123">
+        </label>
+        {{ dates(filters) }}
+        <div class="browse-actions">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{{ url_for('audit.index') }}" class="btn btn-secondary">Reset</a>
         </div>
     </form>
 
-    {% if pagination and pagination.items %}
-    <div class="table-responsive">
+    {% if error %}
+    <p class="alert alert-warning" role="alert">{{ error }}</p>
+    {% elif pagination and pagination.items %}
+    <div class="table-responsive browse-results" role="region" aria-label="Audit results" tabindex="0">
         <table class="table">
             <thead>
                 <tr>
-                    <th>Event ID</th>
-                    <th>Timestamp (UTC)</th>
-                    <th>User / Screener</th>
-                    <th>Action</th>
-                    <th>Screening ID</th>
-                    <th>IP Address</th>
-                    <th>Event Details</th>
+                    <th scope="col">Event ID</th>
+                    <th scope="col">Timestamp (UTC)</th>
+                    <th scope="col">User / Screener</th>
+                    <th scope="col">Action</th>
+                    <th scope="col">Screening ID</th>
+                    <th scope="col">IP Address</th>
+                    <th scope="col">Event Details</th>
                 </tr>
             </thead>
             <tbody>
                 {% for log in pagination.items %}
                 <tr>
                     <td><code>#{{ "%05d"|format(log.id) }}</code></td>
-                    <td><span style="font-size: 11px; color: var(--text-muted);">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') if log.timestamp else 'Recent' }}</span></td>
+                    <td><span style="font-size: 11px; color: var(--text-muted);">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') if log.timestamp else 'Unavailable' }}</span></td>
                     <td><b>{{ log.username }}</b></td>
                     <td>
                         <span class="badge {% if 'Completed' in log.action or 'Decision' in log.action %}badge-pass{% elif 'Deleted' in log.action %}badge-fail{% elif 'Login' in log.action %}badge-info{% else %}badge-review{% endif %}">
@@ -71,7 +78,7 @@
                             <span style="color: var(--text-muted);">-</span>
                         {% endif %}
                     </td>
-                    <td><code>{{ log.ip_address or '127.0.0.1' }}</code></td>
+                    <td><code>{{ log.ip_address or 'Unavailable' }}</code></td>
                     <td style="font-size: 12px;">{{ log.details or '-' }}</td>
                 </tr>
                 {% endfor %}
@@ -79,23 +86,10 @@
         </table>
     </div>
 
-    <!-- Pagination -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; font-size: 13px; color: var(--text-muted);">
-        <div>
-            Showing {{ pagination.items|length }} of {{ pagination.total }} audit events (Page {{ pagination.page }} of {{ pagination.pages }})
-        </div>
-        <div style="display: flex; gap: 6px;">
-            {% if pagination.has_prev %}
-                <a href="{{ url_for('audit.index', page=pagination.prev_num, search=search, action=selected_action) }}" class="btn btn-secondary btn-sm">← Previous</a>
-            {% endif %}
-            {% if pagination.has_next %}
-                <a href="{{ url_for('audit.index', page=pagination.next_num, search=search, action=selected_action) }}" class="btn btn-secondary btn-sm">Next →</a>
-            {% endif %}
-        </div>
-    </div>
+    {{ pages(pagination, filters, url_for('audit.index')) }}
     {% else %}
     <div style="padding: 40px; text-align: center; color: var(--text-muted);">
-        <p>No audit events recorded yet.</p>
+        <p>No events match these filters.</p>
     </div>
     {% endif %}
 </div>
