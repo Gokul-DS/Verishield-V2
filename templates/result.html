@@ -12,8 +12,9 @@
         </div>
     </div>
     <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-        {% if can("report.view_report") %}<a href="{{ url_for('report.view_report', screening_id=screening.id) }}" class="btn btn-secondary btn-sm" target="_blank">
+        {% if can("report.view_report") %}<a href="{{ url_for('report.view_report', screening_id=screening.id) }}" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">
             <span>View report</span>
+        </a><a href="{{ url_for('report.view_report', screening_id=screening.id, mode='summary') }}" class="btn btn-secondary btn-sm" target="_blank" rel="noopener"><span>Case summary</span>
         </a>{% endif %}
         {% if can("report.download_pdf_report") %}<a href="{{ url_for('report.download_pdf_report', screening_id=screening.id) }}" class="btn btn-primary btn-sm">
             <span>Download PDF</span>

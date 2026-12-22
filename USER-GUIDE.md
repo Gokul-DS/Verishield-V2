@@ -88,3 +88,18 @@ Use **History** to search by name, document number or case ID. Enter a leading #
 Administrators can choose **Case events** on a result to see linked audit events, then narrow the list by action or date. The action list comes from the recorded data. Audit dates refer to event times. Deleting a screening detaches its event links, so the case filter cannot reconstruct deleted case histories. The audit log is a local operational record without independent tamper protection.
 
 Search and pagination forms send terms in the request body. Old links with query parameters still work. Avoid putting private text in bookmarked URLs. Search terms remain visible in the form and results while open. A browser may ask to resubmit when refreshing a search. Use **Reset** to return to the full list. Use synthetic examples only.
+
+## Choose an export
+
+Reviewers and administrators can open two previews from a case.
+
+| Preview | Included | Intended use |
+| --- | --- | --- |
+| View report | Recorded profile, masked number, checks, recommendation, source hash, available reviewer identity and notes | Internal inspection of a synthetic case |
+| Case summary | Internal case ID, generation time, mode, review status, recorded assessment and grouped check counts | Internal handoff without copying names or free-text fields |
+
+Both formats are preliminary. A summary can still be linked to the record by case ID. Treat the detailed version as sensitive because notes and findings may contain identifiers, even with the document number masked.
+
+Use **Download PDF** on the preview to export. If the saved case has changed, inspect the refreshed preview before trying again. The direct PDF shortcut on a result or history row generates the current detailed report. The person exporting a report is recorded separately from the saved reviewer. An absent reviewer stays unrecorded.
+
+For text outside the built-in PDF font, the download route opens the HTML preview. Choose **Print or save** and select the browser's PDF option. Check the spelling and rendering of names and notes, especially when a language font is missing. Browser printing is outside the app's control. Downloaded or printed copies are outside the encrypted profile.

@@ -54,13 +54,8 @@ def create_app(config_class=Config):
             return value.strftime('%Y-%m-%d %H:%M')
         return str(value)
 
-    @app.template_filter('mask_doc')
-    def mask_doc(val):
-        if not val or len(val) < 4:
-            return val or 'N/A'
-        if len(val) <= 6:
-            return val[0] + "****" + val[-1]
-        return val[:2] + ("*" * (len(val) - 4)) + val[-2:]
+    from services.report_data import mask_doc_number
+    app.add_template_filter(mask_doc_number, "mask_doc")
 
     @app.template_filter('risk_color')
     def risk_color(risk_level):

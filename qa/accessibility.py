@@ -7,7 +7,7 @@ from review_browser import run
 
 PAGES = (
     "/login", "/dashboard", "/review-queue", "/history", "/audit", "/team",
-    "/result/1", "/report/1", "/settings", "/screening", "/limitations", "/about",
+    "/result/1", "/report/1", "/report/1?mode=summary", "/settings", "/screening", "/limitations", "/about",
 )
 
 

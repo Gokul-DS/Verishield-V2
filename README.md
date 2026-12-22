@@ -12,6 +12,10 @@ Administrators can check open work and [assign cases](USER-GUIDE.md#distribute-w
 
 For synthetic test coverage and limitations, see [Review checks](qa/REVIEW-CHECKS.md).
 
+### Reports and audit
+
+[Choose a detailed report or internal case summary](USER-GUIDE.md#choose-an-export). Both previews share the same report fields with the A4 PDF renderer. Administrators can [filter local audit events](USER-GUIDE.md#find-prior-work) by linked case, action and date.
+
 ## Windows quick start
 
 1. Install 64-bit Python 3.12 with the Windows launcher. Extract the whole ZIP to a private writable folder. Do not run from inside the ZIP.
