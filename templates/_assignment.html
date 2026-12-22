@@ -13,7 +13,7 @@
         {% endif %}
     </div>
     {% if may_edit or session.role == 'admin' %}
-    <form method="post" action="{{ url_for('history.assignment', screening_id=screening.id) }}">
+    <form method="post" action="{{ url_for('history.assignment', screening_id=screening.id, **queue_args) }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
         <input type="hidden" name="revision" value="{{ review_revision }}">
         {% if assignment and assignment.owner_id %}

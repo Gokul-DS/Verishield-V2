@@ -3,7 +3,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from database import db
 from models.screening import Screening
 from routes.auth_routes import login_required
-from models.user import User
+from services.review_queue import ReviewQueue, options, context
 from services.assignments import Assignment, AssignmentError, change
 
 history_bp = Blueprint("history", __name__)
@@ -114,56 +114,8 @@ def stage_deletion(screening):
 @login_required
 def queue():
     """Show only open work, with a stable tie-breaker for batch imports."""
-    from datetime import timedelta
-
-    from sqlalchemy import case, func
-    from clock_utc import utc_now
-
-    now = utc_now()
-    pending = Screening.status == "Pending Review"
-    manual = Screening.status == "Requires Manual Verification"
-    aged = Screening.created_at <= now - timedelta(hours=24)
-    owner = request.args.get("owner", "all")
-    scopes = {
-        "all": None,
-        "mine": Assignment.owner_id == session["user_id"],
-        "free": Assignment.owner_id.is_(None),
-        "taken": Assignment.owner_id.isnot(None),
-    }
-    if owner not in scopes:
-        owner = "all"
-    opened = Screening.query.outerjoin(
-        Assignment, Assignment.screening_id == Screening.id
-    ).filter(pending | manual)
-    if owner != "all":
-        opened = opened.filter(scopes[owner])
-    filters = {"all": None, "pending": pending, "manual": manual, "aged": aged}
-    view = request.args.get("view", "all")
-    if view not in filters:
-        view = "all"
-
-    counts = opened.with_entities(
-        func.count(Screening.id),
-        *(func.count(case((condition, 1))) for condition in (pending, manual, aged))
-    ).one()
-    totals = dict(zip(filters, counts))
-    query = opened if view == "all" else opened.filter(filters[view])
-    size = 12
-    pages = max(1, (totals[view] + size - 1) // size)
-    page = min(pages, max(1, request.args.get("page", 1, type=int)))
-    newest = request.args.get("sort") == "newest"
-    order = (Screening.created_at, Screening.id)
-    if newest:
-        order = tuple(column.desc() for column in order)
-    rows = query.outerjoin(User, User.id == Assignment.owner_id).with_entities(
-        Screening.id, Screening.document_type, Screening.status, Screening.created_at,
-        User.username.label("owner_name"), Assignment.owner_id,
-    ).order_by(*order).offset((page - 1) * size).limit(size).all()
-
-    return render_template(
-        "queue.html", rows=rows, totals=totals, view=view, page=page, pages=pages,
-        sort="newest" if newest else "oldest", now=now, owner=owner,
-    )
+    listing = ReviewQueue(options(request.args), session["user_id"])
+    return render_template("queue.html", **listing.page_data())
 
 
 @history_bp.post("/review-queue/<int:screening_id>/assignment")
@@ -179,4 +131,5 @@ def assignment(screening_id):
         flash(str(exc), "warning")
     else:
         flash("Case claimed." if action == "claim" else "Case released.", "success")
-    return redirect(url_for("screening.screening_result", screening_id=screening_id), code=303)
+    return redirect(url_for("screening.screening_result", screening_id=screening_id,
+                            **context(request.args)), code=303)

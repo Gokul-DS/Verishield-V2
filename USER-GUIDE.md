@@ -34,7 +34,9 @@ Open Review queue in the sidebar or use the pending and manual counts on the das
 
 The queue lists 12 cases per page, oldest first. Select a count to filter or reverse the order to see new arrivals. The 24-hour view counts time since screening, including time before a case was reopened. It overlaps the two open statuses. It is a workload reminder and carries no risk or compliance judgment.
 
-After saving a decision, open Review queue again to refresh the list. Reviewed and Cleared After Review move out of the queue and remain in History. Pending Review and Requires Manual Verification stay open. Opening a case does not reserve it. Use **Claim case** before starting a long review.
+Open a case from the queue to use **Back to queue** or **Save and open next**. Both carry the owner, status and sort controls. The first button returns without saving. The second saves only this case, then finds the next available case in order. It skips other owners, crosses page boundaries and returns to the list at the end. It never wraps to the start or claims the next case. Check the saved case number in the notification before working on the next record.
+
+**Save Review Determination** stays on the current case. After saving a decision, open Review queue again to refresh the list. Reviewed and Cleared After Review move out of the queue and remain in History. Pending Review and Requires Manual Verification stay open. Opening a case does not reserve it. Use **Claim case** before starting a long review.
 
 ## Coordinate a shared queue
 

@@ -18,9 +18,13 @@
         {% if can("report.download_pdf_report") %}<a href="{{ url_for('report.download_pdf_report', screening_id=screening.id) }}" class="btn btn-primary btn-sm">
             <span>Download PDF</span>
         </a>{% endif %}
+        {% if queue_args %}
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('history.queue', **queue_args) }}">← Back to queue</a>
+        {% else %}
         <a href="{{ url_for('dashboard.index') }}" class="btn btn-secondary btn-sm">
             <span>← Dashboard</span>
         </a>
+        {% endif %}
     </div>
 </div>
 
@@ -305,7 +309,7 @@
                 </div>
             </div>
 
-            <form id="review-decision" action="{{ url_for('screening.submit_human_review', screening_id=screening.id) }}" method="POST"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <form id="review-decision" action="{{ url_for('screening.submit_human_review', screening_id=screening.id, **queue_args) }}" method="POST"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                 <div class="form-group">
                     <label class="form-label" for="review_status">Decision Status</label>
                     <select id="review_status" name="review_status" class="form-control" required>
@@ -323,15 +327,19 @@
 
                 <input type="hidden" name="revision" value="{{ review_revision }}">
                 <button type="submit" class="btn btn-primary" style="width: 100%;">
-                    <span>💾 Save Review Determination</span>
+                    <span>Save Review Determination</span>
                 </button>
+                {% if queue_args %}
+                <button type="submit" name="after" value="next" class="btn btn-secondary next-review">Save and open next →</button>
+                <p class="note">Follows your current filters and skips other reviewers’ cases. Opening a case leaves ownership unchanged.</p>
+                {% endif %}
             </form>
         </div>
         {% endif %}
         <section class="desk review-trail" aria-label="Decision history">
             <div class="intro">
                 <h2>Decision history</h2>
-                <a href="{{ url_for('history.queue') }}">Review queue</a>
+                <a href="{{ url_for('history.queue', **queue_args) }}">Review queue</a>
             </div>
             <p class="note">Latest 10 saved decisions, newest first. Only the current notes are retained here.</p>
             <ol>

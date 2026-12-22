@@ -1,5 +1,6 @@
 from services.reviews import ReviewError, revision, save_review, timeline
 from services.access import can
+from services.review_queue import ReviewQueue, context, options
 from services.assignments import OPEN, current, available_to_me
 from flask import abort
 from pathlib import Path
@@ -8,7 +9,7 @@ from datetime import datetime
 from flask import current_app
 from flask import (
     Blueprint, render_template, request, redirect, url_for,
-    flash, send_from_directory
+    flash, session, send_from_directory
 )
 from config import Config
 from database import db
@@ -87,6 +88,7 @@ def screening_result(screening_id):
     return render_template(
         'result.html',
         screening=screening,
+        queue_args=context(request.args),
         review_revision=revision(screening),
         is_open=screening.status in OPEN,
         assignment=current(screening),
@@ -105,6 +107,7 @@ def screening_result(screening_id):
 def submit_human_review(screening_id):
     """Updates human reviewer decision and notes."""
     screening = db.get_or_404(Screening, screening_id)
+    queue_args = context(request.args)
     try:
         save_review(screening, request.form.get("review_status"),
                     request.form.get("reviewer_notes", ""),
@@ -112,9 +115,19 @@ def submit_human_review(screening_id):
     except ReviewError as exc:
         flash(str(exc), "warning")
     else:
-        flash("Review saved.", "success")
+        flash(f"Review saved for case #{screening.id:06d}.", "success")
+        if queue_args and request.form.get("after") == "next":
+            params = options(request.args)
+            following = ReviewQueue(params, session["user_id"]).next_case(screening)
+            if following:
+                next_id, queue_args["page"] = following
+                return redirect(url_for("screening.screening_result", screening_id=next_id,
+                                        **queue_args), code=303)
+            flash("No more available cases follow this one in your current view.", "info")
+            return redirect(url_for("history.queue", **params), code=303)
 
-    return redirect(url_for('screening.screening_result', screening_id=screening.id))
+    return redirect(url_for("screening.screening_result", screening_id=screening.id,
+                            **queue_args))
 
 
 @screening_bp.route('/uploads/<filename>')

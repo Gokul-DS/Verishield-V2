@@ -110,3 +110,4 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif}
 @media (prefers-reduced-motion:reduce) {
   .queue-results a, .owner-tabs a, .btn, .nav-item { transition:none; }
 }
+.next-review { width:100%; margin-top:10px; }

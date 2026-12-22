@@ -82,7 +82,7 @@ def exercise(browser, base):
     expect(member.locator(".case")).to_have_count(4)
     member.get_by_text("Previous", exact=True).click()
     member.locator(".case").first.click()
-    member.wait_for_url("**/result/1")
+    member.wait_for_url("**/result/1?**")
     check_width(member)
     admin.goto(base + "/result/1")
     member.fill("#reviewer_notes", "Unsaved")
@@ -108,8 +108,19 @@ def exercise(browser, base):
     member.locator(".review-trail a").click()
     member.get_by_text("My cases", exact=True).click()
     expect(member.locator(".case")).to_have_count(0)
+    member.goto(base + "/review-queue?owner=free&view=manual&sort=newest")
+    member.locator(".case").first.click()
+    expect(member.locator(".page-heading")).to_contain_text("#000016")
+    member.select_option("#review_status", "Reviewed")
+    member.get_by_role("button", name="Save and open next").click()
+    expect(member.locator(".page-heading")).to_contain_text("#000014")
+    expect(member.locator(".alert").first).to_contain_text("#000016")
+    member.get_by_text("← Back to queue", exact=True).click()
+    expect(member.locator('.owner-tabs [aria-current]')).to_have_text("Unassigned")
+    expect(member.locator('.queue-tabs [aria-current]')).to_contain_text("Manual verification")
+    expect(member.locator(".case").first).to_contain_text("#000014")
     assert not errors, errors
-    print("PASS two signed-in users, seven widths, pagination, claim, stale tab, decision, release")
+    print("PASS two signed-in users, seven widths, pagination, claim, stale tab, decision, release, filtered next and back")
 
 
 def run():
