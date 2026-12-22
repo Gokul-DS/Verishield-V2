@@ -14,6 +14,7 @@ from models.user import User
 from routes.auth_routes import login_required
 from routes.history_routes import stage_deletion
 from services.access import PERMISSIONS, Membership, Policy
+from services.assignments import release_member
 from services.local_privacy import revoke_user
 from services.retention import drain
 
@@ -99,6 +100,8 @@ def index():
             user.role = role
         else:
             member.enabled = action == "enable"
+        if not member.enabled or user.role != "reviewer":
+            release_member(uid)
         revoke_user(uid)
         detail = f"{user.username} · {user.role} · {'enabled' if member.enabled else 'disabled'}."
     elif action == "window":

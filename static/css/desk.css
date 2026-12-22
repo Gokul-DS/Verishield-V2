@@ -77,3 +77,36 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif}
 .review-trail ol { padding:0; list-style:none; }
 .review-trail li { margin-top:14px; padding:4px 0 4px 14px; border-left:3px solid #12806b; }
 .review-trail small { display:block; margin-top:6px; color:var(--text-muted); }
+
+.owner-card, .owner-tabs { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
+.owner-card { justify-content:space-between; overflow-wrap:anywhere; }
+.owner-card > div { flex:1 1 200px; min-width:0; }
+.owner-tabs a {
+  border:1px solid var(--border-color); border-radius:24px; background:white; color:var(--text-main);
+  padding:10px 16px; text-decoration:none; font-size:14px; font-weight:600;
+}
+.owner-tabs a[aria-current] { border-color:var(--primary-color); background:#d8f3e9; color:#084d43; }
+.owner-tabs a:hover, .owner-tabs a:focus-visible { outline:2px solid var(--primary-color); outline-offset:2px; }
+.queue-owner { font-weight:600; color:var(--primary-hover); }
+.queue-owner small { font-weight:400; }
+
+/* Keep the first case in reach at phone widths. */
+@media (max-width:640px) {
+  .queue-heading { margin-bottom:14px; gap:8px; }
+  .queue-heading .btn { display:none; }
+  .queue-heading p { margin-top:3px; }
+  .owner-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-bottom:12px; }
+  .owner-tabs a { text-align:center; padding:10px 4px; }
+  .numbers.queue-tabs { gap:6px; margin-bottom:14px; }
+  .numbers.queue-tabs a { display:flex; align-items:center; justify-content:space-between; gap:5px; padding:10px; font-size:13px; }
+  .numbers.queue-tabs strong { margin:0; font-size:21px; }
+  .queue-results .intro { margin-bottom:12px; gap:6px; }
+  .queue-results .intro h2 { font-size:18px; }
+  .queue-results .intro p { font-size:13px; }
+  .queue-results .intro a { padding:6px 0; font-size:14px; }
+  .queue-results .case { padding:14px 0; gap:10px; }
+  .queue-results .case small { margin-top:3px; font-size:13px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .queue-results a, .owner-tabs a, .btn, .nav-item { transition:none; }
+}

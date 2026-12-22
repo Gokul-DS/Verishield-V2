@@ -24,6 +24,7 @@ def init_db(app):
         from models.watchlist_record import WatchlistRecord
 
         from services.access import Membership, Policy
+        from services.assignments import Assignment
         from services.retention import drain
         import vault
         from services.private_files import Asset

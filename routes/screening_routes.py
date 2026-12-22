@@ -1,5 +1,6 @@
 from services.reviews import ReviewError, revision, save_review, timeline
 from services.access import can
+from services.assignments import OPEN, current, available_to_me
 from flask import abort
 from pathlib import Path
 import json
@@ -87,6 +88,9 @@ def screening_result(screening_id):
         'result.html',
         screening=screening,
         review_revision=revision(screening),
+        is_open=screening.status in OPEN,
+        assignment=current(screening),
+        may_edit=available_to_me(current(screening)),
         decisions=timeline(screening) if can("screening.submit_human_review") else [],
         document=document,
         extracted_data=extracted_data,

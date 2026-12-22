@@ -45,3 +45,19 @@ if(crop){
   image.addEventListener('load',filter);
   filter();
 }
+
+// Assignment changes reload the case. Do not discard an in-progress review silently.
+const ownershipForm = document.querySelector('.owner-card form');
+const decisionForm = document.querySelector('#review-decision');
+if (ownershipForm && decisionForm) {
+  const statusField = decisionForm.elements.review_status;
+  const notesField = decisionForm.elements.reviewer_notes;
+  const originalStatus = statusField.value;
+  const originalNotes = notesField.value;
+  ownershipForm.addEventListener('submit', event => {
+    const changed = statusField.value !== originalStatus || notesField.value !== originalNotes;
+    if (changed && !window.confirm('Changing ownership will discard the unsaved decision and notes. Continue?')) {
+      event.preventDefault();
+    }
+  });
+}

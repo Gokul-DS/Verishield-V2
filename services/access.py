@@ -41,6 +41,7 @@ PERMISSIONS = {
     "reviewer": COMMON
     | {
         "screening.submit_human_review",
+        "history.assignment",
         "api.api_review",
         "report.view_report",
         "report.download_pdf_report",

@@ -295,7 +295,8 @@
             {% endif %}
         </div>
 
-        {% if can("screening.submit_human_review") %}<!-- Human Reviewer Action Form -->
+        {% if can("screening.submit_human_review") %}{% include "_assignment.html" %}
+        {% if may_edit %}
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
@@ -304,7 +305,7 @@
                 </div>
             </div>
 
-            <form action="{{ url_for('screening.submit_human_review', screening_id=screening.id) }}" method="POST"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <form id="review-decision" action="{{ url_for('screening.submit_human_review', screening_id=screening.id) }}" method="POST"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                 <div class="form-group">
                     <label class="form-label" for="review_status">Decision Status</label>
                     <select id="review_status" name="review_status" class="form-control" required>
@@ -326,6 +327,7 @@
                 </button>
             </form>
         </div>
+        {% endif %}
         <section class="desk review-trail" aria-label="Decision history">
             <div class="intro">
                 <h2>Decision history</h2>

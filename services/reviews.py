@@ -8,6 +8,7 @@ from clock_utc import utc_now
 from database import db
 from models.audit_log import AuditLog
 from models.screening import Screening
+from services.assignments import OPEN, available_to_me, current, release_completed, revision
 
 STATUSES = ("Pending Review", "Reviewed", "Requires Manual Verification", "Cleared After Review")
 ACTIONS = ("Review Decision Added", "Review Decision Added (API)")
@@ -17,11 +18,6 @@ class ReviewError(Exception):
     def __init__(self, message, code):
         super().__init__(message)
         self.code = code
-
-
-def revision(record):
-    stamp = record.reviewed_at.isoformat() if record.reviewed_at else "new"
-    return f"{record.id}/{record.created_at.isoformat()}/{stamp}"
 
 
 def timeline(record):
@@ -39,6 +35,9 @@ def save_review(record, status, notes, expected, *, api=False):
     if expected != revision(record):
         raise conflict
 
+    slot = current(record)
+    if not available_to_me(slot):
+        raise ReviewError("Another reviewer has claimed this case. Request a release first.", 409)
     notes = notes.strip()
     actor = session.get("username", "Demo")
     when = utc_now()
@@ -55,6 +54,8 @@ def save_review(record, status, notes, expected, *, api=False):
         if changed != 1:
             db.session.rollback()
             raise conflict
+        if status not in OPEN:
+            release_completed(slot)
         db.session.add(AuditLog(
             action=ACTIONS[1 if api else 0], screening_id=record.id,
             user_id=session.get("user_id"), username=actor, timestamp=when,

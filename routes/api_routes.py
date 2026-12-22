@@ -1,4 +1,5 @@
 from services.reviews import ReviewError, revision, save_review
+from services.assignments import current
 from datetime import datetime
 from flask import current_app
 from flask import Blueprint, request, jsonify, session
@@ -49,6 +50,7 @@ def get_screening(screening_id):
     if not screening:
         return jsonify({'status': 'error', 'message': 'Screening record not found'}), 404
 
+    assignment = current(screening)
     document = db.session.get(Document, screening.document_id)
     validations = [v.to_dict() for v in screening.validation_results]
     forensics = [f.to_dict() for f in screening.forensic_results]
@@ -59,6 +61,7 @@ def get_screening(screening_id):
         'data': {
             'screening': screening.to_dict(),
             'revision': revision(screening),
+            'assigned_to': assignment.owner.username if assignment and assignment.owner else None,
             'document': document.to_dict() if document else None,
             'validations': validations,
             'forensics': forensics,

@@ -1,0 +1,27 @@
+{% if is_open %}
+<section class="desk owner-card" aria-label="Case ownership">
+    <div>
+        {% if assignment and assignment.owner_id %}
+            <h2>Claimed by {{ 'you' if assignment.owner_id == session.user_id else assignment.owner.username }}</h2>
+            <p class="note">Since {{ assignment.claimed_at|format_dt }} UTC</p>
+            {% if not may_edit %}
+                <p class="note">You can inspect the evidence. The owner or an administrator must release the case before you can save a decision.</p>
+            {% endif %}
+        {% else %}
+            <h2>Unassigned</h2>
+            <p class="note">Claim this case to reserve the review. You can also save a decision directly.</p>
+        {% endif %}
+    </div>
+    {% if may_edit or session.role == 'admin' %}
+    <form method="post" action="{{ url_for('history.assignment', screening_id=screening.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="revision" value="{{ review_revision }}">
+        {% if assignment and assignment.owner_id %}
+            <button class="btn btn-secondary" name="action" value="release">{{ 'Release case' if may_edit else 'Release as admin' }}</button>
+        {% else %}
+            <button class="btn btn-secondary" name="action" value="claim">Claim case</button>
+        {% endif %}
+    </form>
+    {% endif %}
+</section>
+{% endif %}

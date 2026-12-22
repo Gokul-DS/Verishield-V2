@@ -1,8 +1,10 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for, abort
 
 from database import db
 from models.screening import Screening
 from routes.auth_routes import login_required
+from models.user import User
+from services.assignments import Assignment, AssignmentError, change
 
 history_bp = Blueprint("history", __name__)
 
@@ -80,11 +82,14 @@ def stage_deletion(screening):
     screening_id = screening.id
     from pathlib import Path
 
-    from flask import session
 
     from models.audit_log import AuditLog
     from services.retention import schedule
 
+    assignment = db.session.get(Assignment, screening_id)
+    if assignment:
+        db.session.delete(assignment)
+        db.session.flush()
     doc = screening.document
     if doc and Screening.query.filter_by(document_id=doc.id).count() == 1:
         schedule("UPLOAD_FOLDER", doc.stored_filename)
@@ -118,7 +123,20 @@ def queue():
     pending = Screening.status == "Pending Review"
     manual = Screening.status == "Requires Manual Verification"
     aged = Screening.created_at <= now - timedelta(hours=24)
-    opened = Screening.query.filter(pending | manual)
+    owner = request.args.get("owner", "all")
+    scopes = {
+        "all": None,
+        "mine": Assignment.owner_id == session["user_id"],
+        "free": Assignment.owner_id.is_(None),
+        "taken": Assignment.owner_id.isnot(None),
+    }
+    if owner not in scopes:
+        owner = "all"
+    opened = Screening.query.outerjoin(
+        Assignment, Assignment.screening_id == Screening.id
+    ).filter(pending | manual)
+    if owner != "all":
+        opened = opened.filter(scopes[owner])
     filters = {"all": None, "pending": pending, "manual": manual, "aged": aged}
     view = request.args.get("view", "all")
     if view not in filters:
@@ -137,11 +155,28 @@ def queue():
     order = (Screening.created_at, Screening.id)
     if newest:
         order = tuple(column.desc() for column in order)
-    rows = query.with_entities(
-        Screening.id, Screening.document_type, Screening.status, Screening.created_at
+    rows = query.outerjoin(User, User.id == Assignment.owner_id).with_entities(
+        Screening.id, Screening.document_type, Screening.status, Screening.created_at,
+        User.username.label("owner_name"), Assignment.owner_id,
     ).order_by(*order).offset((page - 1) * size).limit(size).all()
 
     return render_template(
         "queue.html", rows=rows, totals=totals, view=view, page=page, pages=pages,
-        sort="newest" if newest else "oldest", now=now,
+        sort="newest" if newest else "oldest", now=now, owner=owner,
     )
+
+
+@history_bp.post("/review-queue/<int:screening_id>/assignment")
+@login_required
+def assignment(screening_id):
+    record = db.get_or_404(Screening, screening_id)
+    action = request.form.get("action")
+    try:
+        change(record, action, request.form.get("revision"))
+    except AssignmentError as exc:
+        if exc.code in (400, 403):
+            abort(exc.code)
+        flash(str(exc), "warning")
+    else:
+        flash("Case claimed." if action == "claim" else "Case released.", "success")
+    return redirect(url_for("screening.screening_result", screening_id=screening_id), code=303)

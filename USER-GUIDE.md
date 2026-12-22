@@ -34,7 +34,19 @@ Open Review queue in the sidebar or use the pending and manual counts on the das
 
 The queue lists 12 cases per page, oldest first. Select a count to filter or reverse the order to see new arrivals. The 24-hour view counts time since screening, including time before a case was reopened. It overlaps the two open statuses. It is a workload reminder and carries no risk or compliance judgment.
 
-After saving a decision, open Review queue again to refresh the list. Reviewed and Cleared After Review move out of the queue and remain in History. Pending Review and Requires Manual Verification stay open. Opening a case does not reserve it.
+After saving a decision, open Review queue again to refresh the list. Reviewed and Cleared After Review move out of the queue and remain in History. Pending Review and Requires Manual Verification stay open. Opening a case does not reserve it. Use **Claim case** before starting a long review.
+
+## Coordinate a shared queue
+
+The ownership filters work together with the status and age counts. **Everyone** includes all open cases. **Unassigned** shows available work. **My cases** shows your claims. **Claimed** shows all reserved cases. The age filter includes pending and manual work at least 24 hours old.
+
+Reviewers and administrators may claim an unassigned case or save an unassigned decision directly. A claim remains in the local profile after logout or restart. There is no automatic timeout. Pending and manual decisions keep the claim. Reviewed and cleared decisions release it. Reopened cases return unassigned.
+
+Only the current owner can save a claimed decision. Administrators can explicitly release another member's claim. Disabling a member or changing them to an operator releases their cases. Ownership changes are logged and invalidate older copies of the decision form. Refresh before editing. Claiming or releasing reloads the page. Save important work first.
+
+Claims coordinate decisions within a shared profile. They do not hide records from teammates. All members can still see the same underlying evidence. Keep separate profiles for groups that require isolation.
+
+Before upgrading, back up the closed profile. First open creates an assignment table. Existing screenings start unassigned. No manual data conversion is needed.
 
 ## Run a practice review
 
@@ -58,4 +70,4 @@ A saved decision and its audit entry share one database transaction. If an older
 
 ### API clients
 
-Read `data.revision` from `GET /api/screening/{id}` and send it as `revision` with an explicit `status` in the JSON body of `POST /api/review/{id}`. On HTTP 409, fetch the case again for human review. Omitting the revision retains compatibility with older clients but cannot detect a stale client copy. Omitting `notes` preserves the current text. An empty string clears it. Invalid payloads return HTTP 400. A failed database save returns HTTP 503.
+Read the owner in `data.assigned_to` (null when free). Treat revisions as opaque strings. Read `data.revision` from `GET /api/screening/{id}` and send it as `revision` with an explicit `status` in the JSON body of `POST /api/review/{id}`. On HTTP 409, fetch the case again for human review. Omitting the revision retains compatibility with older clients but cannot detect a stale client copy. Omitting `notes` preserves the current text. An empty string clears it. Invalid payloads return HTTP 400. A failed database save returns HTTP 503.
