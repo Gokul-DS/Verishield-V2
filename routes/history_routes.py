@@ -124,12 +124,13 @@ def assignment(screening_id):
     record = db.get_or_404(Screening, screening_id)
     action = request.form.get("action")
     try:
-        change(record, action, request.form.get("revision"))
+        change(record, action, request.form.get("revision"), request.form.get("reviewer", type=int))
     except AssignmentError as exc:
         if exc.code in (400, 403):
             abort(exc.code)
         flash(str(exc), "warning")
     else:
-        flash("Case claimed." if action == "claim" else "Case released.", "success")
+        messages = {"claim": "Case claimed.", "release": "Case released.", "assign": "Case assigned."}
+        flash(messages[action], "success")
     return redirect(url_for("screening.screening_result", screening_id=screening_id,
                             **context(request.args)), code=303)

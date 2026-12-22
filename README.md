@@ -6,6 +6,12 @@ Local screening prototype for synthetic examples and human review. No identity, 
 
 Open **Review queue** to find pending cases, manual checks and screenings at least 24 hours old. See the [operator guide](USER-GUIDE.md#work-through-the-review-queue).
 
+### Team review workflow
+
+Administrators can check open work and [assign cases](USER-GUIDE.md#distribute-work-as-an-administrator) in **Team and retention**. Reviewers can also claim work themselves. **Save and open next** follows the current filters, skips other owners and stops at the end. A claim reserves decision editing and leaves shared evidence visible to everyone with access to the profile.
+
+For synthetic test coverage and limitations, see [Review checks](qa/REVIEW-CHECKS.md).
+
 ## Windows quick start
 
 1. Install 64-bit Python 3.12 with the Windows launcher. Extract the whole ZIP to a private writable folder. Do not run from inside the ZIP.

@@ -23,5 +23,19 @@
         {% endif %}
     </form>
     {% endif %}
+    {% if reviewers %}
+    <form class="dispatch" method="post" action="{{ url_for('history.assignment', screening_id=screening.id, **queue_args) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="revision" value="{{ review_revision }}">
+        <label for="assigned-reviewer">Assign to a reviewer</label>
+        <select required class="form-control" id="assigned-reviewer" name="reviewer">
+            <option value="">Choose a reviewer</option>
+            {% for person in reviewers %}
+                <option value="{{ person.id }}">{{ person.username }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-primary" name="action" value="assign">Assign case</button>
+    </form>
+    {% endif %}
 </section>
 {% endif %}

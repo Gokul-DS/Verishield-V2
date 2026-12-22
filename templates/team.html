@@ -3,6 +3,34 @@
 {% block page_title %}Team and retention{% endblock %}
 {% macro token() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
 {% block content %}
+<section class="card team-panel" aria-labelledby="load-heading">
+  <div class="intro">
+    <div>
+      <h2 id="load-heading">Open reviews</h2>
+      <p>Open an unassigned case to choose a reviewer. Age runs from screening, including time before assignment.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('history.queue', owner='free') }}">Browse unassigned</a>
+  </div>
+  <div class="table-responsive" role="region" aria-label="Open reviews by owner" tabindex="0">
+    <table class="table workload">
+      <thead><tr>
+        <th scope="col">Owner</th><th scope="col">Open</th><th scope="col">Manual</th>
+        <th scope="col">24 h or more</th><th scope="col">Oldest screening (UTC)</th>
+      </tr></thead>
+      <tbody>
+      {% for name, scope, counts in workloads %}
+        <tr>
+          <th scope="row">{% if scope %}<a href="{{ url_for('history.queue', owner=scope) }}">{{ name }}</a>{% else %}{{ name }}{% endif %}</th>
+          <td>{{ counts.total if counts else 0 }}</td>
+          <td>{{ counts.manual if counts else 0 }}</td>
+          <td>{{ counts.aged if counts else 0 }}</td>
+          <td>{{ counts.oldest|format_dt if counts else '—' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
 <section class="card team-panel">
 <h2>Workspace access</h2>
 <p>Everyone on this team can see every screening and original image in this profile. Operators upload scans. Reviewers record decisions and export reports.</p>

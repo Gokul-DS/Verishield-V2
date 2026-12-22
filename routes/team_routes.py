@@ -14,12 +14,35 @@ from models.user import User
 from routes.auth_routes import login_required
 from routes.history_routes import stage_deletion
 from services.access import PERMISSIONS, Membership, Policy
-from services.assignments import release_member
+from services.assignments import Assignment, OPEN, release_member
 from services.local_privacy import revoke_user
 from services.retention import drain
 
 team_bp = Blueprint("team", __name__)
 WINDOWS = (30, 60, 90, 180, 365)
+
+
+def workload(members):
+    """One aggregate query. Do not load applicant details into the workload list."""
+    from sqlalchemy import case, func
+
+    cutoff = utc_now() - timedelta(hours=24)
+    counts = db.session.query(
+        Assignment.owner_id,
+        func.count(Screening.id).label("total"),
+        func.count(case((Screening.status == OPEN[1], 1))).label("manual"),
+        func.count(case((Screening.created_at <= cutoff, 1))).label("aged"),
+        func.min(Screening.created_at).label("oldest"),
+    ).select_from(Screening).outerjoin(
+        Assignment, Assignment.screening_id == Screening.id
+    ).filter(Screening.status.in_(OPEN)).group_by(Assignment.owner_id).all()
+    grouped = {row.owner_id: row for row in counts}
+    people = [(None, "Unassigned", "free"), (session["user_id"], "My cases", "mine")]
+    people.extend(
+        (user.id, user.username, None) for user, member in members
+        if member.enabled and user.role == "reviewer"
+    )
+    return [(name, scope, grouped.get(uid)) for uid, name, scope in people]
 
 
 def candidates(days):
@@ -58,6 +81,7 @@ def index():
         return render_template(
             "team.html",
             members=members,
+            workloads=workload(members),
             days=days,
             windows=WINDOWS,
             rows=rows,

@@ -111,3 +111,12 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif}
   .queue-results a, .owner-tabs a, .btn, .nav-item { transition:none; }
 }
 .next-review { width:100%; margin-top:10px; }
+.owner-card .dispatch {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px; width:100%;
+  border-top:1px solid var(--border-color); padding-top:14px;
+}
+.dispatch label { width:100%; font-size:14px; font-weight:600; }
+.dispatch select { flex:1 1 160px; min-width:0; max-width:100%; }
+.workload th[scope="row"] { text-transform:none; font-weight:600; overflow-wrap:anywhere; }
+.workload a { color:var(--primary-hover); text-underline-offset:3px; }
+.team-panel .table-responsive { min-width:0; }

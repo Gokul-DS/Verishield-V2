@@ -1,7 +1,7 @@
 from services.reviews import ReviewError, revision, save_review, timeline
 from services.access import can
 from services.review_queue import ReviewQueue, context, options
-from services.assignments import OPEN, current, available_to_me
+from services.assignments import OPEN, current, available_to_me, eligible_reviewers
 from flask import abort
 from pathlib import Path
 import json
@@ -85,14 +85,20 @@ def screening_result(screening_id):
 
     log_action('Result Viewed', screening_id=screening.id, details=f"Viewed screening result #{screening.id}")
 
+    slot = current(screening)
+    can_assign = (
+        session.get("role") == "admin" and screening.status in OPEN
+        and (not slot or slot.owner_id is None)
+    )
     return render_template(
         'result.html',
         screening=screening,
         queue_args=context(request.args),
         review_revision=revision(screening),
         is_open=screening.status in OPEN,
-        assignment=current(screening),
-        may_edit=available_to_me(current(screening)),
+        assignment=slot,
+        reviewers=eligible_reviewers().order_by("username").all() if can_assign else [],
+        may_edit=available_to_me(slot),
         decisions=timeline(screening) if can("screening.submit_human_review") else [],
         document=document,
         extracted_data=extracted_data,

@@ -38,6 +38,13 @@ Open a case from the queue to use **Back to queue** or **Save and open next**. B
 
 **Save Review Determination** stays on the current case. After saving a decision, open Review queue again to refresh the list. Reviewed and Cleared After Review move out of the queue and remain in History. Pending Review and Requires Manual Verification stay open. Opening a case does not reserve it. Use **Claim case** before starting a long review.
 
+## Distribute work as an administrator
+
+1. Open **Team and retention**. The Open reviews table lists unassigned work, your own cases and each enabled reviewer, including people with zero claims. Manual and 24-hour counts can overlap. The oldest timestamp is the original screening time in UTC.
+2. Choose **Browse unassigned** and inspect the evidence. Choose a reviewer under **Assign to a reviewer**, then select **Assign case**. The selector is available when the case is open and unassigned and at least one enabled reviewer exists.
+3. Ask the reviewer to refresh **My cases** in their own session. The desk has no push notifications. The reviewer can release the case or save a decision.
+4. To change the owner, explicitly release the claim before choosing a different reviewer. The audit log records who assigned or released the case. Reviewers cannot assign cases to colleagues.
+
 ## Coordinate a shared queue
 
 The ownership filters work together with the status and age counts. **Everyone** includes all open cases. **Unassigned** shows available work. **My cases** shows your claims. **Claimed** shows all reserved cases. The age filter includes pending and manual work at least 24 hours old.

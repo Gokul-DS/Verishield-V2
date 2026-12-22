@@ -102,3 +102,86 @@ def test_assignment_rollback(desk):
     assign(desk)
     assert not Assignment.query.count()
     assert not AuditLog.query.filter_by(action="Review claimed").count()
+
+
+def dispatch(admin, uid, token=None):
+    return admin.post("/review-queue/101/assignment", data={
+        "reviewer": uid, "action": "assign", "revision": token or read(admin)["revision"],
+    })
+
+
+def test_dispatch_open_work_and_summary(desk):
+    import re
+    member, uid, _ = provision(desk, "reviewer")
+    assert 'id="assigned-reviewer"' in desk.get("/result/101").text
+    assert 'id="assigned-reviewer"' not in member.get("/result/101").text
+    assert dispatch(member, uid).status_code == 403
+    assert dispatch(desk, uid).status_code == 303
+    assert read(desk)["assigned_to"] == "member"
+    audit = AuditLog.query.filter_by(action="Review assigned").one()
+    assert audit.username != "member" and audit.details == "Assigned to member."
+    assert "#000101" in member.get("/review-queue?owner=mine").text
+    assert "Save Review Determination" not in desk.get("/result/101").text
+    summary = desk.get("/team").text.split('class="table workload"')[1].split("</table>")[0]
+    cells = " ".join(re.sub("<[^>]*>", " ", summary).split())
+    assert "Unassigned 1 1 0" in cells and "member 1 0 1" in cells
+    assert "Private Applicant" not in summary and "SECRET-001" not in summary
+    assert member.post("/api/review/101", json={"status": "Reviewed"}).status_code == 200
+    assert read(desk)["assigned_to"] is None
+
+
+@pytest.mark.parametrize("role", ["operator", "disabled"])
+def test_ineligible_assignment_target(desk, role):
+    _, uid, _ = provision(desk, "operator" if role == "operator" else "reviewer")
+    old = read(desk)["revision"]
+    if role == "disabled":
+        desk.post("/team", data={"action": "disable", "uid": uid})
+    assert dispatch(desk, uid, old).status_code == 303
+    assert read(desk)["assigned_to"] is None
+    assert not AuditLog.query.filter_by(action="Review assigned").count()
+    assert dispatch(desk, 10**90).status_code == 400
+
+
+def test_no_silent_reassignment(desk):
+    member, uid, _ = provision(desk, "reviewer")
+    old = read(desk)["revision"]
+    assign(desk)
+    owner = read(member)["assigned_to"]
+    assert owner and owner != "member"
+    dispatch(desk, uid, old)
+    dispatch(desk, uid)
+    assert read(desk)["assigned_to"] == owner
+
+
+def test_completion_and_automatic_release_rollback_together(desk):
+    assign(desk)
+    before = read(desk)
+    db.session.execute(text("""
+        CREATE TRIGGER fail_completion BEFORE INSERT ON audit_logs
+        WHEN NEW.action = 'Review Decision Added (API)'
+        BEGIN SELECT RAISE(ABORT, 'test failure'); END
+    """))
+    db.session.commit()
+    response = desk.post("/api/review/101", json={
+        "revision": before["revision"], "status": "Reviewed", "notes": "Unsaved",
+    })
+    assert response.status_code == 503
+    after = read(desk)
+    assert after["revision"] == before["revision"]
+    assert after["assigned_to"] == before["assigned_to"]
+    assert after["screening"]["status"] == "Pending Review"
+    assert after["screening"]["reviewer_notes"] is None
+    assert not AuditLog.query.filter_by(action="Review released").count()
+
+
+def test_claim_and_delete_final_document(desk):
+    from models.document import Document
+    for case in (101, 102):
+        assert assign(desk, case=case).status_code == 303
+        assert desk.post(f"/history/delete/{case}").status_code == 302
+        assert db.session.get(Assignment, case) is None
+    assert not Assignment.query.count()
+    assert not Document.query.count()
+    assert not Screening.query.count()
+    assert AuditLog.query.filter_by(action="Review claimed").count() == 2
+    assert not AuditLog.query.filter(AuditLog.screening_id.isnot(None)).count()
