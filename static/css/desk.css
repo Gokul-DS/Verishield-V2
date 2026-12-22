@@ -66,3 +66,10 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif}
 .team-row label .form-control{margin-top:7px}
 .team-row>.form-control{max-width:160px}
 .team-row>strong,.team-row>span{align-self:center;overflow-wrap:anywhere}
+
+.numbers.queue-tabs a { background:white; color:var(--text-main); border-color:var(--border-color); }
+.numbers.queue-tabs a[aria-current] { background:#11574d; color:white; }
+.queue-tabs a:hover, .queue-tabs a:focus-visible, .desk .case:focus-visible {
+  outline:3px solid #12806b;
+  outline-offset:3px;
+}

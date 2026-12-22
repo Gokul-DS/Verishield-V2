@@ -28,6 +28,14 @@ In Team and retention, the administrator can add a member, change their role, di
 
 Use separate browser profiles or sign out between users on one workstation. Different tabs in one browser profile share a login. The app processes one request at a time. Do not expose it on a network. Separate vaults are needed if two groups must not see each other's documents. The app cannot prevent copies of information visible on screen.
 
+## Work through the review queue
+
+Open Review queue in the sidebar or use the pending and manual counts on the dashboard. All members can inspect evidence. Reviewers and administrators can save decisions. The queue omits applicant names, document numbers and notes. Opening evidence displays the full record.
+
+The queue lists 12 cases per page, oldest first. Select a count to filter or reverse the order to see new arrivals. The 24-hour view counts time since screening, including time before a case was reopened. It overlaps the two open statuses. It is a workload reminder and carries no risk or compliance judgment.
+
+After saving a decision, open Review queue again to refresh the list. Reviewed and Cleared After Review move out of the queue and remain in History. Pending Review and Requires Manual Verification stay open. Opening a case does not reserve it.
+
 ## Run a practice review
 
 1. Select New screening, choose samples/expired.png and leave optional claims empty. The test page is incomplete. Expect manual review, an expired date and no overall score.

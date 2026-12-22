@@ -22,6 +22,7 @@ COMMON = frozenset(
         "root",
         "dashboard.index",
         "history.index",
+        "history.queue",
         "auth.login",
         "auth.logout",
         "info.about",

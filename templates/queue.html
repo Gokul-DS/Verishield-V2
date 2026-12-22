@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Review queue — VeriShield{% endblock %}
+{% block page_title %}Review queue{% endblock %}
+{% block content %}
+<section class="intro">
+  <div><h1>Open screenings</h1>
+    <p>Age starts at the original screening. The 24-hour view includes both open statuses.</p>
+  </div>
+  {% if rows and can("screening.submit_human_review") %}
+    <a class="btn btn-primary" href="{{ url_for('screening.screening_result', screening_id=rows[0].id) }}">Review first on page</a>
+  {% endif %}
+</section>
+{% set labels = {'all':'All open', 'pending':'Pending review', 'manual':'Manual verification', 'aged':'24 hours or more'} %}
+<nav class="numbers queue-tabs" aria-label="Filter open screenings">
+  {% for key, label in labels.items() %}
+  <a href="{{ url_for('history.queue', view=key, sort=sort) }}" {% if key == view %}aria-current="page"{% endif %}>{{ label }}<strong>{{ totals[key] }}</strong></a>
+  {% endfor %}
+</nav>
+<section class="desk">
+  <div class="intro">
+    <div><h2>{{ labels[view] }}</h2><p>{{ sort|capitalize }} first · {{ now|format_dt }} UTC</p></div>
+    {% set other = 'oldest' if sort == 'newest' else 'newest' %}
+    <a href="{{ url_for('history.queue', view=view, sort=other) }}">Show {{ other }} first</a>
+  </div>
+  {% for row in rows %}
+    {% set minutes = ((now - row.created_at).total_seconds() // 60)|int %}
+    <a class="case" href="{{ url_for('screening.screening_result', screening_id=row.id) }}">
+      <span><b>#{{ '%06d'|format(row.id) }}</b><small>{{ row.document_type }}</small></span>
+      <span>{{ row.status }}</span>
+      <span>{% if row.created_at > now %}Check timestamp{% else %}{{ minutes // 60 }} h {{ minutes % 60 }} min{% endif %}<small>{{ row.created_at|format_dt }} UTC</small></span>
+      <span>Open evidence →</span>
+    </a>
+  {% else %}
+    <div class="empty"><h3>No cases in this view</h3>
+    {% if totals.all %}<a href="{{ url_for('history.queue') }}">View all open cases</a>
+    {% else %}<a href="{{ url_for('history.index') }}">Browse screening history</a>{% endif %}</div>
+  {% endfor %}
+  {% if pages > 1 %}
+  <nav class="intro" aria-label="Queue pages">
+    {% if page > 1 %}<a href="{{ url_for('history.queue', view=view, sort=sort, page=page-1) }}">Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a href="{{ url_for('history.queue', view=view, sort=sort, page=page+1) }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

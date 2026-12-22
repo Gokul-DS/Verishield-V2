@@ -9,7 +9,7 @@
 <div><h1>Screening desk</h1><p>{{ 'Synthetic demo' if demo_mode else 'Local document review' }} · {{ ocr_status }}</p></div>
 {% if can("screening.new_screening") %}<a class="btn btn-primary" href="/screening">+ New screening</a>{% endif %}</section>
 <div class="numbers">
-{% for title,count,link in [('All screenings',total,'/history'),('Pending review',requires_review-manual,url_for('history.index',status='Pending Review')),('Manual verification',manual,url_for('history.index',status='Requires Manual Verification')),('Unrated',total-low_risk-med_risk-high_risk,url_for('history.index',risk_level='UNRATED'))] %}
+{% for title,count,link in [('All screenings',total,'/history'),('Pending review',requires_review-manual,url_for('history.queue',view='pending')),('Manual verification',manual,url_for('history.queue',view='manual')),('Unrated',total-low_risk-med_risk-high_risk,url_for('history.index',risk_level='UNRATED'))] %}
 <a href="{{link}}"><span>{{title}}</span><strong>{{count}}</strong></a>
 {% endfor %}</div>
 {% if demo_mode %}

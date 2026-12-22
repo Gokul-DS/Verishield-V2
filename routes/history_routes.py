@@ -103,3 +103,45 @@ def stage_deletion(screening):
             details=f"Screening #{screening_id} removed.",
         )
     )
+
+
+@history_bp.get("/review-queue")
+@login_required
+def queue():
+    """Show only open work, with a stable tie-breaker for batch imports."""
+    from datetime import timedelta
+
+    from sqlalchemy import case, func
+    from clock_utc import utc_now
+
+    now = utc_now()
+    pending = Screening.status == "Pending Review"
+    manual = Screening.status == "Requires Manual Verification"
+    aged = Screening.created_at <= now - timedelta(hours=24)
+    opened = Screening.query.filter(pending | manual)
+    filters = {"all": None, "pending": pending, "manual": manual, "aged": aged}
+    view = request.args.get("view", "all")
+    if view not in filters:
+        view = "all"
+
+    counts = opened.with_entities(
+        func.count(Screening.id),
+        *(func.count(case((condition, 1))) for condition in (pending, manual, aged))
+    ).one()
+    totals = dict(zip(filters, counts))
+    query = opened if view == "all" else opened.filter(filters[view])
+    size = 12
+    pages = max(1, (totals[view] + size - 1) // size)
+    page = min(pages, max(1, request.args.get("page", 1, type=int)))
+    newest = request.args.get("sort") == "newest"
+    order = (Screening.created_at, Screening.id)
+    if newest:
+        order = tuple(column.desc() for column in order)
+    rows = query.with_entities(
+        Screening.id, Screening.document_type, Screening.status, Screening.created_at
+    ).order_by(*order).offset((page - 1) * size).limit(size).all()
+
+    return render_template(
+        "queue.html", rows=rows, totals=totals, view=view, page=page, pages=pages,
+        sort="newest" if newest else "oldest", now=now,
+    )

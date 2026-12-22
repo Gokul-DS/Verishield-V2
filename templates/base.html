@@ -29,6 +29,7 @@
                     <span class="nav-icon">📄</span>
                     <span>New Screening</span>
                 </a>{% endif %}
+                <a href="{{ url_for('history.queue') }}" class="nav-item {% if request.endpoint == 'history.queue' %}active{% endif %}">Review queue</a>
                 <a href="{{ url_for('history.index') }}" class="nav-item {% if request.endpoint == 'history.index' %}active{% endif %}">
                     <span class="nav-icon">🕒</span>
                     <span>Screening History</span>

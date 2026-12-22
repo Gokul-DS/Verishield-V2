@@ -4,6 +4,8 @@
 
 Local screening prototype for synthetic examples and human review. No identity, authenticity or fraud decision is certified.
 
+Open **Review queue** to find pending cases, manual checks and screenings at least 24 hours old. See the [operator guide](USER-GUIDE.md#work-through-the-review-queue).
+
 ## Windows quick start
 
 1. Install 64-bit Python 3.12 with the Windows launcher. Extract the whole ZIP to a private writable folder. Do not run from inside the ZIP.
