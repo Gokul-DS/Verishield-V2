@@ -2,6 +2,25 @@
 
 Run from the repository root in a disposable environment with synthetic data. Keep personal documents and real profiles outside the checkout. The browser script creates a temporary local profile and two separate signed-in browser sessions. It seeds practice records directly without invoking OCR.
 
+## Latest verified source
+
+Tested commit [283e91c](https://github.com/Gokul-DS/Verishield-V2/commit/283e91c50d24fcea12def71596ec0f270d1d31f9). The test archive matched all 149 tracked files at that commit. Checks used disposable profiles and synthetic records on Linux. These results supersede the earlier 65-test selection for this branch.
+
+| Check | Observed result |
+| --- | --- |
+| Workspace regression selection | 117 passed in 44.80 seconds on the clean archive |
+| Review in Chromium | Two accounts, seven viewport widths, navigation, assignment, stale decision protection, history, audit and removal passed |
+| Report generation | 192 synthetic reports covering 1,470 pages passed text, pagination and summary exclusion checks |
+| Browser printing | Detailed and summary previews printed and downloaded. The non-Latin sample used browser printing. |
+| Browser session timing | With a 120-second test limit, an explicit extension retained the draft at 60.7 seconds. The idle report cleared after 120.3 seconds. A second tab signed out and the original view cleared. |
+| Recovery from connection failures | A valid session recovered its draft. A revoked session cleared the view. |
+| Automated accessibility | 14 pages at 390 and 1,366 CSS pixels. No violations reported under the configured axe rules in 28 checks. |
+| Windows packaging | The 95-file manifest cross-compiled to a Windows x64 executable. The runtime-only folder loaded 23 templates and passed 25 route and asset checks under Linux. |
+
+The separate real-time idle check ran for 903 seconds against the original server policy. It verified expiry of an inactive client while an active client remained signed in. The new warning UI used an accelerated limit and controlled clock tests.
+
+The clean archive run used Python 3.12.16, Flask 3.1.3, SQLAlchemy 2.0.52, Werkzeug 3.1.8, pytest 9.1.1, ReportLab 5.0.1, pypdf 6.16.2 and Playwright 1.62.0. The workspace selection excludes live model inference. Full OCR regression, native Windows execution, code signing, an independent accessibility assessment and production certification remain outside this result.
+
 ## Reproduce the focused checks
 
 Install the project requirements in a virtual environment, then run the following command.
@@ -18,7 +37,7 @@ python -m playwright install chromium
 python qa/review_browser.py
 ```
 
-## Evidence from 22 December 2026
+## Earlier review queue checks
 
 - The broader selected run passed 65 tests. It included the focused checks above, API, authentication, duplicate detection, reports, risk, validation, watchlist, session expiry, role permissions, deletion and retention. Pytest emitted one deprecation warning from the installed AnyIO plugin.
 - A deterministic fixture covered 480 synthetic rows. It compared the SQL results with independent in-memory filtering across four ownership scopes, four case filters and two sort orders. It checked every page and a forward cursor on each page, including equal timestamps and the exact 24-hour cutoff.
